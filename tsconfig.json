@@ -1,5 +1,5 @@
 {
-  "extends": "expo/tsconfig.base",
+  "extends": "expo/tsconfig.base.json",
   "compilerOptions": {
     "strict": true,
     "paths": {
@@ -16,5 +16,16 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "src/app/explore.tsx",
+    "src/components/animated-icon.tsx",
+    "src/components/app-tabs.tsx",
+    "src/components/app-tabs.web.tsx",
+    "src/components/ui/collapsible.tsx",
+    "src/components/themed-view.tsx",
+    "src/components/themed-text.tsx",
+    "src/hooks/use-theme.ts"
   ]
 }

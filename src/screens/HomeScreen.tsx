@@ -420,7 +420,6 @@ const styles = StyleSheet.create({
   childBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignment: 'flex-start',
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
     paddingVertical: 4,
