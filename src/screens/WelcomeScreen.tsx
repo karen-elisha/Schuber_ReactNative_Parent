@@ -30,7 +30,7 @@ export default function WelcomeScreen({ onNavigate }: WelcomeScreenProps) {
 
           {/* Proposition 1 */}
           <View style={[styles.propCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={[styles.iconContainer, { backgroundColor: isDark ? '#1C3022' : '#E8F5E9' }]}>
+            <View style={[styles.iconContainer, { backgroundColor: colors.successBg }]}>
               <Ionicons name="location-outline" size={24} color={colors.success} />
             </View>
             <View style={styles.propTextContainer}>
@@ -43,8 +43,8 @@ export default function WelcomeScreen({ onNavigate }: WelcomeScreenProps) {
 
           {/* Proposition 2 */}
           <View style={[styles.propCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={[styles.iconContainer, { backgroundColor: isDark ? '#3C2F0F' : '#FFF9C4' }]}>
-              <Ionicons name="shield-checkmark-outline" size={24} color={isDark ? '#FFD54F' : '#F57F17'} />
+            <View style={[styles.iconContainer, { backgroundColor: isDark ? '#3C2F0F' : colors.badgeBg }]}>
+              <Ionicons name="shield-checkmark-outline" size={24} color={isDark ? '#FFD54F' : colors.warning} />
             </View>
             <View style={styles.propTextContainer}>
               <Text style={[styles.propTitle, { color: colors.text }]}>Verified Trust Score™</Text>
@@ -56,7 +56,7 @@ export default function WelcomeScreen({ onNavigate }: WelcomeScreenProps) {
 
           {/* Proposition 3 */}
           <View style={[styles.propCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={[styles.iconContainer, { backgroundColor: isDark ? '#3C1F1F' : '#FFEBEE' }]}>
+            <View style={[styles.iconContainer, { backgroundColor: colors.dangerBg }]}>
               <Ionicons name="notifications-outline" size={24} color={colors.danger} />
             </View>
             <View style={styles.propTextContainer}>

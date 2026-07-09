@@ -1,10 +1,10 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import { useColorScheme } from 'react-native';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 
 export type TripStatus = 'waiting' | 'boarded' | 'in_transit' | 'arriving' | 'arrived';
-export type ThemeMode = 'system' | 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark';
 
 export interface AlertItem {
   id: string;
@@ -27,23 +27,25 @@ Notifications.setNotificationHandler({
 
 export const ThemeColors = {
   light: {
-    background: '#FFFFFF',
+    background: '#FFF7E1',
     card: '#FFFFFF',
-    text: '#1A1A1A',
-    textSecondary: '#60646C',
-    border: '#EAEAEA',
-    backgroundElement: '#F2F2F7',
-    inputBg: '#FAFAFA',
-    inputBorder: '#E5E5EA',
+    text: '#1F1B24',
+    textSecondary: '#6B6B6B',
+    border: '#EFEAE0',
+    backgroundElement: '#F6F6F6',
+    inputBg: '#F6F6F6',
+    inputBorder: '#EFEAE0',
     primary: '#FFC72C',
-    success: '#34C759',
-    danger: '#FF3B30',
-    warning: '#FF9500',
-    info: '#5E35B1',
-    cardHeaderBg: '#FAFAFA',
-    badgeBg: '#F2F2F7',
-    tabActive: '#000000',
-    tabInactive: '#8E8E93',
+    success: '#2FAE60',
+    danger: '#E14434',
+    warning: '#F4941A',
+    info: '#FDBB63',
+    cardHeaderBg: '#F6F6F6',
+    badgeBg: '#FBE0C6',
+    tabActive: '#E07C00',
+    tabInactive: '#9B9B9B',
+    successBg: '#E4F6EB',
+    dangerBg: '#FCE8E5',
   },
   dark: {
     background: '#000000',
@@ -63,6 +65,8 @@ export const ThemeColors = {
     badgeBg: '#2C2C2E',
     tabActive: '#FFC72C',
     tabInactive: '#AEAEB2',
+    successBg: '#142E1B',
+    dangerBg: '#3C1F1F',
   }
 };
 
@@ -111,7 +115,7 @@ export interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const systemScheme = useColorScheme();
+
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [parentName, setParentName] = useState('Sarah Jenkins');
@@ -122,7 +126,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [subscriptionPlan, setSubscriptionPlan] = useState('Premium Tracker - Van #14');
 
   // Theme support state
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
   const [currentTheme, setCurrentTheme] = useState<'light' | 'dark'>('light');
 
   // Student Info
@@ -164,14 +168,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
   ]);
 
-  // Compute active theme dynamically when themeMode or systemScheme changes
+  // Compute active theme dynamically when themeMode changes
   useEffect(() => {
-    if (themeMode === 'system') {
-      setCurrentTheme(systemScheme === 'dark' ? 'dark' : 'light');
-    } else {
-      setCurrentTheme(themeMode);
-    }
-  }, [themeMode, systemScheme]);
+    setCurrentTheme(themeMode);
+  }, [themeMode]);
 
   // Request notifications permissions inside user session startup
   useEffect(() => {
@@ -200,8 +200,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const storedLogin = await AsyncStorage.getItem('@schuber_is_logged_in');
         const storedTheme = await AsyncStorage.getItem('@schuber_theme_mode');
         
-        if (storedTheme) {
-          setThemeModeState(storedTheme as ThemeMode);
+        if (storedTheme === 'light' || storedTheme === 'dark') {
+          setThemeModeState(storedTheme);
+        } else {
+          setThemeModeState('light');
         }
         
         if (storedLogin === 'true') {

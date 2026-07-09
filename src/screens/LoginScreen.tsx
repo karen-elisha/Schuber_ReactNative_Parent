@@ -86,7 +86,7 @@ export default function LoginScreen({ onNavigate }: LoginScreenProps) {
           {/* Form Card */}
           <View style={styles.formContainer}>
             {error ? (
-              <View style={[styles.errorAlert, { backgroundColor: isDark ? '#3C1F1F' : '#FFEBEE', borderColor: colors.danger }]}>
+              <View style={[styles.errorAlert, { backgroundColor: colors.dangerBg, borderColor: colors.danger }]}>
                 <Ionicons name="alert-circle" size={18} color={colors.danger} style={{ marginRight: 6 }} />
                 <Text style={[styles.errorAlertText, { color: colors.danger }]}>{error}</Text>
               </View>

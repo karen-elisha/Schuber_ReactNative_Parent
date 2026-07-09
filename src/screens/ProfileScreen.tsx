@@ -48,6 +48,8 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [themePickerVisible, setThemePickerVisible] = useState(false);
 
+  const isTabBarVisible = !editVisible && !planVisible && !passwordVisible && !themePickerVisible;
+
   // Edit Profile Form State
   const [editName, setEditName] = useState(parentName);
   const [editEmail, setEditEmail] = useState(parentEmail);
@@ -135,14 +137,12 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
 
   const getThemeLabel = (mode: ThemeMode) => {
     switch (mode) {
-      case 'system':
-        return 'System Default';
       case 'light':
         return 'Light Theme';
       case 'dark':
         return 'Dark Theme';
       default:
-        return 'System Default';
+        return 'Light Theme';
     }
   };
 
@@ -153,7 +153,7 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         <View style={styles.topHeaderContent}>
           <Text style={[styles.headerTitle, { color: colors.text }]}>My Profile</Text>
           <TouchableOpacity 
-            style={[styles.logoutIconButton, { backgroundColor: isDark ? '#3C1F1F' : '#FFEBEE' }]} 
+            style={[styles.logoutIconButton, { backgroundColor: colors.dangerBg }]} 
             onPress={handleLogout}
             activeOpacity={0.7}
           >
@@ -180,7 +180,7 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         <View style={styles.infoSection}>
           <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>Personal Contact Details</Text>
           <View style={[styles.detailsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+            <View style={[styles.detailRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
               <Ionicons name="call-outline" size={18} color={colors.textSecondary} style={styles.rowIcon} />
               <View>
                 <Text style={[styles.rowLabel, { color: colors.textSecondary }]}>Mobile Number</Text>
@@ -202,7 +202,7 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         <View style={styles.infoSection}>
           <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>Student & Ride Details</Text>
           <View style={[styles.detailsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+            <View style={[styles.detailRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
               <Ionicons name="school-outline" size={18} color={colors.textSecondary} style={styles.rowIcon} />
               <View>
                 <Text style={[styles.rowLabel, { color: colors.textSecondary }]}>Student Name & Class</Text>
@@ -212,7 +212,7 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               </View>
             </View>
 
-            <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+            <View style={[styles.detailRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
               <Ionicons name="business-outline" size={18} color={colors.textSecondary} style={styles.rowIcon} />
               <View>
                 <Text style={[styles.rowLabel, { color: colors.textSecondary }]}>School Academy</Text>
@@ -220,7 +220,7 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               </View>
             </View>
 
-            <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+            <View style={[styles.detailRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
               <Ionicons name="home-outline" size={18} color={colors.textSecondary} style={styles.rowIcon} />
               <View>
                 <Text style={[styles.rowLabel, { color: colors.textSecondary }]}>Pickup Point</Text>
@@ -245,7 +245,7 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
             
             {/* Edit Profile */}
             <TouchableOpacity
-              style={[styles.actionRow, { borderBottomColor: colors.border }]}
+              style={[styles.actionRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}
               onPress={() => {
                 setEditName(parentName);
                 setEditEmail(parentEmail);
@@ -265,12 +265,12 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
             </TouchableOpacity>
 
             {/* View Plan */}
-            <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => setPlanVisible(true)}>
+            <TouchableOpacity style={[styles.actionRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]} onPress={() => setPlanVisible(true)}>
               <View style={styles.actionLeft}>
                 <View
                   style={[
                     styles.actionIconWrapper,
-                    { backgroundColor: subscriptionActive ? (isDark ? '#142E1B' : '#E8F5E9') : (isDark ? '#3C1F1F' : '#FFEBEE') },
+                    { backgroundColor: subscriptionActive ? colors.successBg : colors.dangerBg },
                   ]}
                 >
                   <Ionicons name="card" size={18} color={subscriptionActive ? colors.success : colors.danger} />
@@ -286,7 +286,7 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
             </TouchableOpacity>
 
             {/* App Theme switch */}
-            <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => setThemePickerVisible(true)}>
+            <TouchableOpacity style={[styles.actionRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]} onPress={() => setThemePickerVisible(true)}>
               <View style={styles.actionLeft}>
                 <View style={[styles.actionIconWrapper, { backgroundColor: isDark ? '#2C2C2E' : '#ECEFF1' }]}>
                   <Ionicons name="color-palette" size={18} color={isDark ? colors.primary : '#455A64'} />
@@ -328,284 +328,282 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
       </ScrollView>
 
       {/* Edit Profile Modal */}
-      <Modal visible={editVisible} animationType="slide" transparent>
-        <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
-            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
-              <Text style={[styles.modalHeading, { color: colors.text }]}>Edit Account Details</Text>
-              <TouchableOpacity onPress={() => setEditVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
+      {editVisible && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}>
+          <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
+            <View style={[styles.modalContent, { backgroundColor: colors.card, paddingBottom: insets.bottom || 20 }]}>
+              <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.modalHeading, { color: colors.text }]}>Edit Account Details</Text>
+                <TouchableOpacity onPress={() => setEditVisible(false)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Parent Full Name</Text>
+                <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editName} onChangeText={setEditName} />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Parent Email</Text>
+                <TextInput
+                  style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
+                  value={editEmail}
+                  onChangeText={setEditEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Parent Phone Number</Text>
+                <TextInput
+                  style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
+                  value={editPhone}
+                  onChangeText={setEditPhone}
+                  keyboardType="phone-pad"
+                />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Child Full Name</Text>
+                <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editChildName} onChangeText={setEditChildName} />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Child Class / Grade</Text>
+                <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editChildClass} onChangeText={setEditChildClass} />
+
+                <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleEditSave}>
+                  <Text style={styles.modalSubmitText}>Save Profile Changes</Text>
+                </TouchableOpacity>
+              </ScrollView>
             </View>
-
-            <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
-              <Text style={[styles.inputLabel, { color: colors.text }]}>Parent Full Name</Text>
-              <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editName} onChangeText={setEditName} />
-
-              <Text style={[styles.inputLabel, { color: colors.text }]}>Parent Email</Text>
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
-                value={editEmail}
-                onChangeText={setEditEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-
-              <Text style={[styles.inputLabel, { color: colors.text }]}>Parent Phone Number</Text>
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
-                value={editPhone}
-                onChangeText={setEditPhone}
-                keyboardType="phone-pad"
-              />
-
-              <Text style={[styles.inputLabel, { color: colors.text }]}>Child Full Name</Text>
-              <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editChildName} onChangeText={setEditChildName} />
-
-              <Text style={[styles.inputLabel, { color: colors.text }]}>Child Class / Grade</Text>
-              <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editChildClass} onChangeText={setEditChildClass} />
-
-              <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleEditSave}>
-                <Text style={styles.modalSubmitText}>Save Profile Changes</Text>
-              </TouchableOpacity>
-            </ScrollView>
           </View>
         </View>
-      </Modal>
+      )}
 
       {/* Change Password Modal */}
-      <Modal visible={passwordVisible} animationType="slide" transparent>
-        <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
-            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
-              <Text style={[styles.modalHeading, { color: colors.text }]}>Update Security Password</Text>
-              <TouchableOpacity onPress={() => setPasswordVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
-            </View>
+      {passwordVisible && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}>
+          <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
+            <View style={[styles.modalContent, { backgroundColor: colors.card, paddingBottom: insets.bottom || 20 }]}>
+              <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.modalHeading, { color: colors.text }]}>Update Security Password</Text>
+                <TouchableOpacity onPress={() => setPasswordVisible(false)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </TouchableOpacity>
+              </View>
 
-            <View style={{ paddingBottom: 30 }}>
-              <Text style={[styles.inputLabel, { color: colors.text }]}>Current Password</Text>
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
-                secureTextEntry
-                value={oldPassword}
-                onChangeText={setOldPassword}
-                placeholder="Enter current password"
-                placeholderTextColor={colors.textSecondary}
-              />
+              <View style={{ paddingBottom: 30 }}>
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Current Password</Text>
+                <TextInput
+                  style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
+                  secureTextEntry
+                  value={oldPassword}
+                  onChangeText={setOldPassword}
+                  placeholder="Enter current password"
+                  placeholderTextColor={colors.textSecondary}
+                />
 
-              <Text style={[styles.inputLabel, { color: colors.text }]}>New Password</Text>
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
-                secureTextEntry
-                value={newPassword}
-                onChangeText={setNewPassword}
-                placeholder="Enter at least 6 characters"
-                placeholderTextColor={colors.textSecondary}
-              />
+                <Text style={[styles.inputLabel, { color: colors.text }]}>New Password</Text>
+                <TextInput
+                  style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
+                  secureTextEntry
+                  value={newPassword}
+                  onChangeText={setNewPassword}
+                  placeholder="Enter at least 6 characters"
+                  placeholderTextColor={colors.textSecondary}
+                />
 
-              <Text style={[styles.inputLabel, { color: colors.text }]}>Confirm New Password</Text>
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
-                secureTextEntry
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                placeholder="Verify new password"
-                placeholderTextColor={colors.textSecondary}
-              />
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Confirm New Password</Text>
+                <TextInput
+                  style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
+                  secureTextEntry
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  placeholder="Verify new password"
+                  placeholderTextColor={colors.textSecondary}
+                />
 
-              <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handlePasswordChange}>
-                <Text style={styles.modalSubmitText}>Update Password</Text>
-              </TouchableOpacity>
+                <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handlePasswordChange}>
+                  <Text style={styles.modalSubmitText}>Update Password</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         </View>
-      </Modal>
+      )}
 
       {/* Theme Picker Modal */}
-      <Modal visible={themePickerVisible} animationType="slide" transparent>
-        <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
-            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
-              <Text style={[styles.modalHeading, { color: colors.text }]}>Choose App Theme</Text>
-              <TouchableOpacity onPress={() => setThemePickerVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
-            </View>
+      {themePickerVisible && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}>
+          <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
+            <View style={[styles.modalContent, { backgroundColor: colors.card, paddingBottom: insets.bottom || 20 }]}>
+              <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.modalHeading, { color: colors.text }]}>Choose App Theme</Text>
+                <TouchableOpacity onPress={() => setThemePickerVisible(false)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </TouchableOpacity>
+              </View>
 
-            <View style={{ paddingBottom: 30, gap: 10 }}>
-              <TouchableOpacity
-                style={[styles.themeOptionRow, { backgroundColor: colors.backgroundElement }, themeMode === 'system' && styles.themeOptionRowActive]}
-                onPress={() => {
-                  setThemeMode('system');
-                  setThemePickerVisible(false);
-                }}
-              >
-                <Ionicons name="phone-portrait-outline" size={20} color={colors.text} style={{ marginRight: 12 }} />
-                <Text style={[styles.themeOptionText, { color: colors.text }]}>System Default</Text>
-                {themeMode === 'system' && <Ionicons name="checkmark" size={20} color={colors.tabActive} />}
-              </TouchableOpacity>
+              <View style={{ paddingBottom: 30, gap: 10 }}>
+                <TouchableOpacity
+                  style={[styles.themeOptionRow, { backgroundColor: colors.backgroundElement }, themeMode === 'light' && styles.themeOptionRowActive]}
+                  onPress={() => {
+                    setThemeMode('light');
+                    setThemePickerVisible(false);
+                  }}
+                >
+                  <Ionicons name="sunny-outline" size={20} color={colors.text} style={{ marginRight: 12 }} />
+                  <Text style={[styles.themeOptionText, { color: colors.text }]}>Light Theme</Text>
+                  {themeMode === 'light' && <Ionicons name="checkmark" size={20} color={colors.tabActive} />}
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.themeOptionRow, { backgroundColor: colors.backgroundElement }, themeMode === 'light' && styles.themeOptionRowActive]}
-                onPress={() => {
-                  setThemeMode('light');
-                  setThemePickerVisible(false);
-                }}
-              >
-                <Ionicons name="sunny-outline" size={20} color={colors.text} style={{ marginRight: 12 }} />
-                <Text style={[styles.themeOptionText, { color: colors.text }]}>Light Theme</Text>
-                {themeMode === 'light' && <Ionicons name="checkmark" size={20} color={colors.tabActive} />}
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.themeOptionRow, { backgroundColor: colors.backgroundElement }, themeMode === 'dark' && styles.themeOptionRowActive]}
-                onPress={() => {
-                  setThemeMode('dark');
-                  setThemePickerVisible(false);
-                }}
-              >
-                <Ionicons name="moon-outline" size={20} color={colors.text} style={{ marginRight: 12 }} />
-                <Text style={[styles.themeOptionText, { color: colors.text }]}>Dark Theme</Text>
-                {themeMode === 'dark' && <Ionicons name="checkmark" size={20} color={colors.tabActive} />}
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.themeOptionRow, { backgroundColor: colors.backgroundElement }, themeMode === 'dark' && styles.themeOptionRowActive]}
+                  onPress={() => {
+                    setThemeMode('dark');
+                    setThemePickerVisible(false);
+                  }}
+                >
+                  <Ionicons name="moon-outline" size={20} color={colors.text} style={{ marginRight: 12 }} />
+                  <Text style={[styles.themeOptionText, { color: colors.text }]}>Dark Theme</Text>
+                  {themeMode === 'dark' && <Ionicons name="checkmark" size={20} color={colors.tabActive} />}
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         </View>
-      </Modal>
+      )}
 
       {/* Subscription & UPI simulation Modal */}
-      <Modal visible={planVisible} animationType="slide" transparent>
-        <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
-            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
-              <Text style={[styles.modalHeading, { color: colors.text }]}>UPI Cashless Subscription</Text>
-              <TouchableOpacity
-                onPress={() => {
-                  setPlanVisible(false);
-                  resetPaymentSimulator();
-                }}
-              >
-                <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
-            </View>
+      {planVisible && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}>
+          <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
+            <View style={[styles.modalContent, { backgroundColor: colors.card, paddingBottom: insets.bottom || 20 }]}>
+              <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.modalHeading, { color: colors.text }]}>Subscription Plan</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setPlanVisible(false);
+                    resetPaymentSimulator();
+                  }}
+                >
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </TouchableOpacity>
+              </View>
 
-            <View style={{ paddingBottom: 40 }}>
-              {paymentStep === 'idle' && (
-                <View>
-                  <View style={[styles.planCard, { borderColor: colors.primary }]}>
-                    <Text style={styles.planHeader}>Monthly Tracking Plan</Text>
-                    <Text style={styles.planTitle}>{subscriptionPlan}</Text>
-                    <Text style={styles.planCost}>₹1,200/month</Text>
-                    <Text style={styles.planFeatures}>
-                      ✓ Live GPS Tracking • ✓ verified Trust Score™ • ✓ SOS Button • ✓ Arriving Alerts
-                    </Text>
-                  </View>
-
-                  <View style={[styles.statusBox, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
-                    <Text style={[styles.statusLabel, { color: colors.textSecondary }]}>Current Status:</Text>
-                    <View style={styles.statusRow}>
-                      <View
-                        style={[
-                          styles.statusDot,
-                          { backgroundColor: subscriptionActive ? colors.success : colors.danger },
-                        ]}
-                      />
-                      <Text style={[styles.statusTextValue, { color: colors.text }]}>
-                        {subscriptionActive
-                          ? 'Active (Renewable in 30 Days)'
-                          : 'Suspended (Renew now to track van)'}
+              <View style={{ paddingBottom: 40 }}>
+                {paymentStep === 'idle' && (
+                  <View>
+                    <View style={[styles.planCard, { borderColor: colors.primary }]}>
+                      <Text style={styles.planHeader}>Monthly Tracking Plan</Text>
+                      <Text style={styles.planTitle}>{subscriptionPlan}</Text>
+                      <Text style={styles.planCost}>₹1,200/month</Text>
+                      <Text style={styles.planFeatures}>
+                        ✓ Live GPS Tracking • ✓ verified Trust Score™ • ✓ SOS Button • ✓ Arriving Alerts
                       </Text>
                     </View>
-                  </View>
 
-                  <TouchableOpacity style={[styles.upiBtn, { backgroundColor: colors.primary }]} onPress={startUPISubscription}>
-                    <Ionicons name="wallet-outline" size={18} color="#000" style={{ marginRight: 6 }} />
-                    <Text style={styles.upiBtnText}>
-                      {subscriptionActive ? 'Simulate Renewal Payment' : 'Pay ₹1,200 via UPI'}
+                    <View style={[styles.statusBox, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
+                      <Text style={[styles.statusLabel, { color: colors.textSecondary }]}>Current Status:</Text>
+                      <View style={styles.statusRow}>
+                        <View
+                          style={[
+                            styles.statusDot,
+                            { backgroundColor: subscriptionActive ? colors.success : colors.danger },
+                          ]}
+                        />
+                        <Text style={[styles.statusTextValue, { color: colors.text }]}>
+                          {subscriptionActive
+                            ? 'Active (Renewable in 30 Days)'
+                            : 'Suspended (Renew now to track van)'}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <TouchableOpacity style={[styles.upiBtn, { backgroundColor: colors.primary }]} onPress={startUPISubscription}>
+                      <Ionicons name="wallet-outline" size={18} color="#000" style={{ marginRight: 6 }} />
+                      <Text style={styles.upiBtnText}>
+                        {subscriptionActive ? 'Simulate Renewal Payment' : 'Pay ₹1,200 via UPI'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {paymentStep === 'app_select' && (
+                  <View>
+                    <Text style={[styles.upiAppHeading, { color: colors.text }]}>Select UPI Payment App</Text>
+                    <Text style={[styles.upiAppSub, { color: colors.textSecondary }]}>Choose an app on your phone to complete simulation:</Text>
+                    
+                    <View style={styles.upiAppList}>
+                      <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('Google Pay')}>
+                        <Ionicons name="wallet-outline" size={24} color="#4285F4" style={{ marginRight: 12 }} />
+                        <Text style={[styles.upiAppName, { color: colors.text }]}>Google Pay (GPay)</Text>
+                        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('PhonePe')}>
+                        <Ionicons name="card-outline" size={24} color="#5E35B1" style={{ marginRight: 12 }} />
+                        <Text style={[styles.upiAppName, { color: colors.text }]}>PhonePe</Text>
+                        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('Paytm UPI')}>
+                        <Ionicons name="phone-portrait-outline" size={24} color="#00B0FF" style={{ marginRight: 12 }} />
+                        <Text style={[styles.upiAppName, { color: colors.text }]}>Paytm UPI</Text>
+                        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                      </TouchableOpacity>
+                    </View>
+
+                    <TouchableOpacity style={[styles.upiBackBtn, { borderColor: colors.text }]} onPress={resetPaymentSimulator}>
+                      <Text style={[styles.upiBackBtnText, { color: colors.text }]}>Back</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {paymentStep === 'processing' && (
+                  <View style={styles.paymentCenter}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                    <Text style={[styles.paymentProcessingText, { color: colors.text }]}>
+                      Requesting payment authorization from {selectedUPIApp}...
                     </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+                    <Text style={[styles.paymentSecuringText, { color: colors.textSecondary }]}>Secured via UPI Auto-Confirm</Text>
+                  </View>
+                )}
 
-              {paymentStep === 'app_select' && (
-                <View>
-                  <Text style={[styles.upiAppHeading, { color: colors.text }]}>Select UPI Payment App</Text>
-                  <Text style={[styles.upiAppSub, { color: colors.textSecondary }]}>Choose an app on your phone to complete simulation:</Text>
-                  
-                  <View style={styles.upiAppList}>
-                    <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('Google Pay')}>
-                      <Ionicons name="wallet-outline" size={24} color="#4285F4" style={{ marginRight: 12 }} />
-                      <Text style={[styles.upiAppName, { color: colors.text }]}>Google Pay (GPay)</Text>
-                      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('PhonePe')}>
-                      <Ionicons name="card-outline" size={24} color="#5E35B1" style={{ marginRight: 12 }} />
-                      <Text style={[styles.upiAppName, { color: colors.text }]}>PhonePe</Text>
-                      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('Paytm UPI')}>
-                      <Ionicons name="phone-portrait-outline" size={24} color="#00B0FF" style={{ marginRight: 12 }} />
-                      <Text style={[styles.upiAppName, { color: colors.text }]}>Paytm UPI</Text>
-                      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                {paymentStep === 'success' && (
+                  <View style={styles.paymentCenter}>
+                    <Ionicons name="checkmark-circle" size={56} color={colors.success} style={{ marginBottom: 12 }} />
+                    <Text style={[styles.paymentSuccessText, { color: colors.success }]}>TRANSACTION SUCCESSFUL</Text>
+                    <Text style={[styles.paymentSuccessSub, { color: colors.textSecondary }]}>
+                      ₹1,200 debited successfully. Your Schuber monthly parent portal access has been renewed.
+                    </Text>
+                    
+                    <TouchableOpacity
+                      style={styles.successCloseBtn}
+                      onPress={() => {
+                        setPlanVisible(false);
+                        resetPaymentSimulator();
+                      }}
+                    >
+                      <Text style={styles.successCloseBtnText}>Done</Text>
                     </TouchableOpacity>
                   </View>
-
-                  <TouchableOpacity style={[styles.upiBackBtn, { borderColor: colors.text }]} onPress={resetPaymentSimulator}>
-                    <Text style={[styles.upiBackBtnText, { color: colors.text }]}>Back</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-
-              {paymentStep === 'processing' && (
-                <View style={styles.paymentCenter}>
-                  <ActivityIndicator size="large" color={colors.primary} />
-                  <Text style={[styles.paymentProcessingText, { color: colors.text }]}>
-                    Requesting payment authorization from {selectedUPIApp}...
-                  </Text>
-                  <Text style={[styles.paymentSecuringText, { color: colors.textSecondary }]}>Secured via UPI Auto-Confirm</Text>
-                </View>
-              )}
-
-              {paymentStep === 'success' && (
-                <View style={styles.paymentCenter}>
-                  <Ionicons name="checkmark-circle" size={56} color={colors.success} style={{ marginBottom: 12 }} />
-                  <Text style={[styles.paymentSuccessText, { color: colors.success }]}>TRANSACTION SUCCESSFUL</Text>
-                  <Text style={[styles.paymentSuccessSub, { color: colors.textSecondary }]}>
-                    ₹1,200 debited successfully. Your Schuber monthly parent portal access has been renewed.
-                  </Text>
-                  
-                  <TouchableOpacity
-                    style={styles.successCloseBtn}
-                    onPress={() => {
-                      setPlanVisible(false);
-                      resetPaymentSimulator();
-                    }}
-                  >
-                    <Text style={styles.successCloseBtnText}>Done</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+                )}
+              </View>
             </View>
           </View>
         </View>
-      </Modal>
+      )}
 
       {/* Sleek Bottom Navigation Tab Bar (Simulated) */}
-      <View style={[styles.bottomTabBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
-        <TouchableOpacity style={styles.tabItem} activeOpacity={0.7} onPress={() => onNavigate('home')}>
-          <Ionicons name="map-outline" size={22} color={colors.tabInactive} />
-          <Text style={[styles.tabLabel, { color: colors.tabInactive }]}>Live Track</Text>
-        </TouchableOpacity>
+      {isTabBarVisible && (
+        <View style={[styles.bottomTabBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
+          <TouchableOpacity style={styles.tabItem} activeOpacity={0.7} onPress={() => onNavigate('home')}>
+            <Ionicons name="map-outline" size={22} color={colors.tabInactive} />
+            <Text style={[styles.tabLabel, { color: colors.tabInactive }]}>Live Track</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity style={styles.tabItem} activeOpacity={0.7}>
-          <Ionicons name="person" size={22} color={colors.tabActive} />
-          <Text style={[styles.tabLabel, { color: colors.tabActive, fontWeight: '700' }]}>My Profile</Text>
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity style={styles.tabItem} activeOpacity={0.7}>
+            <Ionicons name="person" size={22} color={colors.tabActive} />
+            <Text style={[styles.tabLabel, { color: colors.tabActive, fontWeight: '700' }]}>My Profile</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 }
@@ -703,7 +701,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 14,
-    borderBottomWidth: 1,
   },
   rowIcon: {
     marginRight: 14,
@@ -727,7 +724,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 14,
-    borderBottomWidth: 1,
   },
   actionLeft: {
     flexDirection: 'row',

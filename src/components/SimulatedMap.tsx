@@ -175,7 +175,7 @@ export default function SimulatedMap() {
           {/* Home Marker */}
           <G transform={`translate(${p0.x}, ${p0.y})`}>
             <Circle cx="0" cy="0" r="14" fill={colors.card} stroke={colors.border} strokeWidth="1.5" />
-            <Circle cx="0" cy="0" r="10" fill={isDark ? '#142E1B' : '#E8F5E9'} />
+            <Circle cx="0" cy="0" r="10" fill={colors.successBg} />
             <Circle cx="0" cy="0" r="4" fill={colors.success} />
             <SvgText x="0" y="24" fontSize="8" fill={colors.text} fontWeight="bold" textAnchor="middle">Home</SvgText>
           </G>
@@ -234,21 +234,21 @@ export default function SimulatedMap() {
             style={[styles.btn, { backgroundColor: colors.backgroundElement }, tripStatus === 'boarded' && styles.btnActive]}
             onPress={() => setTripStatus('boarded')}
           >
-            <Text style={[styles.btnText, { color: colors.textSecondary }, tripStatus === 'boarded' && { color: colors.background }]}>Boarded</Text>
+            <Text style={[styles.btnText, { color: colors.textSecondary }, tripStatus === 'boarded' && { color: '#000000' }]}>Boarded</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.btn, { backgroundColor: colors.backgroundElement }, tripStatus === 'in_transit' && styles.btnActive]}
             onPress={() => setTripStatus('in_transit')}
           >
-            <Text style={[styles.btnText, { color: colors.textSecondary }, tripStatus === 'in_transit' && { color: colors.background }]}>Transit</Text>
+            <Text style={[styles.btnText, { color: colors.textSecondary }, tripStatus === 'in_transit' && { color: '#000000' }]}>Transit</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.btn, { backgroundColor: colors.backgroundElement }, tripStatus === 'arrived' && styles.btnActive]}
             onPress={() => setTripStatus('arrived')}
           >
-            <Text style={[styles.btnText, { color: colors.textSecondary }, tripStatus === 'arrived' && { color: colors.background }]}>Arrived</Text>
+            <Text style={[styles.btnText, { color: colors.textSecondary }, tripStatus === 'arrived' && { color: '#000000' }]}>Arrived</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={[styles.btnReset, { backgroundColor: colors.primary }]} onPress={resetTripSimulation}>

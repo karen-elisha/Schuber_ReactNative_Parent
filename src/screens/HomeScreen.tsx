@@ -43,6 +43,8 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
   const [historyVisible, setHistoryVisible] = useState(false);
   const [alertsVisible, setAlertsVisible] = useState(false);
 
+  const isTabBarVisible = !historyVisible && !alertsVisible;
+
   // SOS Countdown Abort State
   const [sosCountdown, setSosCountdown] = useState<number | null>(null);
 
@@ -221,7 +223,7 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
               activeOpacity={0.8}
               onPress={() => setAlertsVisible(true)}
             >
-              <View style={[styles.actionIconBg, { backgroundColor: isDark ? '#1A3323' : '#E8F5E9' }]}>
+              <View style={[styles.actionIconBg, { backgroundColor: colors.successBg }]}>
                 <Ionicons name="notifications-circle-outline" size={22} color={colors.success} />
               </View>
               <Text style={[styles.actionTitle, { color: colors.text }]}>Smart Alerts</Text>
@@ -257,107 +259,113 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
       )}
 
       {/* Modal 1: Trip History */}
-      <Modal visible={historyVisible} animationType="slide" transparent>
-        <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
-            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
-              <Text style={[styles.modalHeading, { color: colors.text }]}>Trip History</Text>
-              <TouchableOpacity onPress={() => setHistoryVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
-            </View>
+      {historyVisible && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}>
+          <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
+            <View style={[styles.modalContent, { backgroundColor: colors.card, paddingBottom: insets.bottom || 20 }]}>
+              <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.modalHeading, { color: colors.text }]}>Trip History</Text>
+                <TouchableOpacity onPress={() => setHistoryVisible(false)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </TouchableOpacity>
+              </View>
 
-            <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
-              {historyTrips.map((trip) => (
-                <View key={trip.id} style={[styles.historyRow, { borderBottomColor: colors.border }]}>
-                  <View style={styles.historyRowLeft}>
-                    <View style={[styles.historyIconBg, { backgroundColor: isDark ? '#1A3323' : '#E8F5E9' }]}>
-                      <Ionicons name="checkmark-done" size={20} color={colors.success} />
+              <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
+                {historyTrips.map((trip) => (
+                  <View key={trip.id} style={[styles.historyRow, { borderBottomColor: colors.border }]}>
+                    <View style={styles.historyRowLeft}>
+                      <View style={[styles.historyIconBg, { backgroundColor: colors.successBg }]}>
+                        <Ionicons name="checkmark-done" size={20} color={colors.success} />
+                      </View>
+                      <View>
+                        <Text style={[styles.historyDate, { color: colors.text }]}>{trip.date}</Text>
+                        <Text style={[styles.historyDriver, { color: colors.textSecondary }]}>Driver: {trip.driver}</Text>
+                      </View>
                     </View>
-                    <View>
-                      <Text style={[styles.historyDate, { color: colors.text }]}>{trip.date}</Text>
-                      <Text style={[styles.historyDriver, { color: colors.textSecondary }]}>Driver: {trip.driver}</Text>
+                    <View style={styles.historyRowRight}>
+                      <Text style={[styles.historyStatus, { color: colors.success }]}>{trip.status}</Text>
+                      <Text style={[styles.historyTime, { color: colors.textSecondary }]}>{trip.time}</Text>
                     </View>
                   </View>
-                  <View style={styles.historyRowRight}>
-                    <Text style={[styles.historyStatus, { color: colors.success }]}>{trip.status}</Text>
-                    <Text style={[styles.historyTime, { color: colors.textSecondary }]}>{trip.time}</Text>
-                  </View>
-                </View>
-              ))}
-            </ScrollView>
+                ))}
+              </ScrollView>
+            </View>
           </View>
         </View>
-      </Modal>
+      )}
 
       {/* Modal 2: Alerts Log */}
-      <Modal visible={alertsVisible} animationType="slide" transparent>
-        <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
-            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
-              <Text style={[styles.modalHeading, { color: colors.text }]}>Smart Safety Notifications</Text>
-              <TouchableOpacity onPress={() => setAlertsVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-
-            {alerts.length === 0 ? (
-              <View style={styles.emptyAlertsContainer}>
-                <Ionicons name="notifications-off-outline" size={48} color={colors.border} />
-                <Text style={[styles.emptyAlertsText, { color: colors.textSecondary }]}>No alerts generated for this trip yet.</Text>
+      {alertsVisible && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}>
+          <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
+            <View style={[styles.modalContent, { backgroundColor: colors.card, paddingBottom: insets.bottom || 20 }]}>
+              <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.modalHeading, { color: colors.text }]}>Smart Safety Notifications</Text>
+                <TouchableOpacity onPress={() => setAlertsVisible(false)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </TouchableOpacity>
               </View>
-            ) : (
+
               <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
-                {alerts.map((item) => {
-                  let alertColor = colors.text;
-                  let alertBg = colors.backgroundElement;
-                  let alertIcon = 'information-circle-outline';
+                {alerts.length === 0 ? (
+                  <View style={styles.emptyAlertsContainer}>
+                    <Ionicons name="notifications-off-outline" size={48} color={colors.border} />
+                    <Text style={[styles.emptyAlertsText, { color: colors.textSecondary }]}>No alerts generated for this trip yet.</Text>
+                  </View>
+                ) : (
+                  alerts.map((item) => {
+                    let alertColor = colors.text;
+                    let alertBg = colors.backgroundElement;
+                    let alertIcon = 'information-circle-outline';
 
-                  if (item.type === 'success') {
-                    alertColor = colors.success;
-                    alertBg = isDark ? '#142E1B' : '#E8F5E9';
-                    alertIcon = 'checkmark-circle-outline';
-                  } else if (item.type === 'warning') {
-                    alertColor = colors.warning;
-                    alertBg = isDark ? '#3C2F0F' : '#FFF3E0';
-                    alertIcon = 'time-outline';
-                  } else if (item.type === 'danger') {
-                    alertColor = colors.danger;
-                    alertBg = isDark ? '#3C1F1F' : '#FFEBEE';
-                    alertIcon = 'alert-circle-outline';
-                  }
+                    if (item.type === 'success') {
+                      alertColor = colors.success;
+                      alertBg = colors.successBg;
+                      alertIcon = 'checkmark-circle-outline';
+                    } else if (item.type === 'warning') {
+                      alertColor = colors.warning;
+                      alertBg = isDark ? '#3C2F0F' : colors.badgeBg;
+                      alertIcon = 'time-outline';
+                    } else if (item.type === 'danger') {
+                      alertColor = colors.danger;
+                      alertBg = colors.dangerBg;
+                      alertIcon = 'alert-circle-outline';
+                    }
 
-                  return (
-                    <View key={item.id} style={[styles.alertLogCard, { backgroundColor: alertBg, borderColor: alertColor }]}>
-                      <View style={styles.alertLogHeader}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                          <Ionicons name={alertIcon as any} size={20} color={alertColor} style={{ marginRight: 8 }} />
-                          <Text style={[styles.alertLogTitle, { color: alertColor }]}>{item.title}</Text>
+                    return (
+                      <View key={item.id} style={[styles.alertLogCard, { backgroundColor: alertBg, borderColor: alertColor }]}>
+                        <View style={styles.alertLogHeader}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <Ionicons name={alertIcon as any} size={20} color={alertColor} style={{ marginRight: 8 }} />
+                            <Text style={[styles.alertLogTitle, { color: alertColor }]}>{item.title}</Text>
+                          </View>
+                          <Text style={[styles.alertLogTime, { color: colors.textSecondary }]}>{item.time}</Text>
                         </View>
-                        <Text style={[styles.alertLogTime, { color: colors.textSecondary }]}>{item.time}</Text>
+                        <Text style={[styles.alertLogMessage, { color: colors.text }]}>{item.message}</Text>
                       </View>
-                      <Text style={[styles.alertLogMessage, { color: colors.text }]}>{item.message}</Text>
-                    </View>
-                  );
-                })}
+                    );
+                  })
+                )}
               </ScrollView>
-            )}
+            </View>
           </View>
         </View>
-      </Modal>
+      )}
 
       {/* Sleek Bottom Navigation Tab Bar (Simulated) */}
-      <View style={[styles.bottomTabBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
-        <TouchableOpacity style={styles.tabItem} activeOpacity={0.7}>
-          <Ionicons name="map" size={22} color={colors.tabActive} />
-          <Text style={[styles.tabLabel, { color: colors.tabActive, fontWeight: '700' }]}>Live Track</Text>
-        </TouchableOpacity>
+      {isTabBarVisible && (
+        <View style={[styles.bottomTabBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
+          <TouchableOpacity style={styles.tabItem} activeOpacity={0.7}>
+            <Ionicons name="map" size={22} color={colors.tabActive} />
+            <Text style={[styles.tabLabel, { color: colors.tabActive, fontWeight: '700' }]}>Live Track</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity style={styles.tabItem} activeOpacity={0.7} onPress={() => onNavigate('profile')}>
-          <Ionicons name="person-outline" size={22} color={colors.tabInactive} />
-          <Text style={[styles.tabLabel, { color: colors.tabInactive }]}>My Profile</Text>
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity style={styles.tabItem} activeOpacity={0.7} onPress={() => onNavigate('profile')}>
+            <Ionicons name="person-outline" size={22} color={colors.tabInactive} />
+            <Text style={[styles.tabLabel, { color: colors.tabInactive }]}>My Profile</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 }
