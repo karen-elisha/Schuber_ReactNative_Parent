@@ -114,6 +114,26 @@ export interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+export const getDefaultAlerts = (childName: string = 'Liam Jenkins'): AlertItem[] => {
+  const childFirstName = childName.split(' ')[0] || childName;
+  return [
+    {
+      id: '1',
+      time: '08:15 AM',
+      title: `${childFirstName} Boarded`,
+      message: `${childFirstName} has successfully boarded Rajesh Kumar's van.`,
+      type: 'success',
+    },
+    {
+      id: '2',
+      time: '08:20 AM',
+      title: 'Route Started',
+      message: 'The vehicle is on route to Oakridge International School.',
+      type: 'info',
+    },
+  ];
+};
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [isLoading, setIsLoading] = useState(true);
@@ -151,22 +171,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [sosTriggered, setSosTriggered] = useState(false);
 
   // Alerts
-  const [alerts, setAlerts] = useState<AlertItem[]>([
-    {
-      id: '1',
-      time: '08:15 AM',
-      title: 'Liam Boarded',
-      message: 'Liam has successfully boarded Rajesh Kumar\'s van.',
-      type: 'success',
-    },
-    {
-      id: '2',
-      time: '08:20 AM',
-      title: 'Route Started',
-      message: 'The vehicle is on route to Oakridge International School.',
-      type: 'info',
-    },
-  ]);
+  const [alerts, setAlerts] = useState<AlertItem[]>(getDefaultAlerts());
 
   // Compute active theme dynamically when themeMode changes
   useEffect(() => {
@@ -193,6 +198,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     requestPermissions();
   }, []);
 
+  const resetStateToDefaults = (newChildName?: string) => {
+    const cName = newChildName || 'Liam Jenkins';
+    setParentName('Sarah Jenkins');
+    setParentEmail('sarah.j@schuber.com');
+    setParentPhone('+91 98765 43210');
+    setChildName(cName);
+    setChildClass('Class 4-B');
+    setChildSchool('Oakridge International School');
+    setPickupLocation('Green Glen Layout, Sector 3');
+    setDropLocation('Oakridge Campus, Gate 2');
+    setVehicleNumber('KA-51-EX-8839');
+    setDriverName('Rajesh Kumar');
+    setDriverPhone('+91 98450 12345');
+    setDriverRating('4.9');
+    setDriverTrustScore('9.8/10');
+    setDriverExperience('9+ Years');
+    setTripStatusState('in_transit');
+    setEtaMinutes(12);
+    setRouteProgress(35);
+    setSosTriggered(false);
+    setAlerts(getDefaultAlerts(cName));
+  };
+
   // Load Session and Theme configuration
   useEffect(() => {
     async function loadSession() {
@@ -216,7 +244,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (storedParentName) setParentName(storedParentName);
           if (storedParentEmail) setParentEmail(storedParentEmail);
           if (storedParentPhone) setParentPhone(storedParentPhone);
-          if (storedChildName) setChildName(storedChildName);
+          if (storedChildName) {
+            setChildName(storedChildName);
+            setAlerts(getDefaultAlerts(storedChildName));
+          }
           if (storedChildClass) setChildClass(storedChildClass);
           
           setIsLoggedIn(true);
@@ -306,6 +337,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, name?: string) => {
     try {
+      resetStateToDefaults();
+
       const parentNameVal = name || (email.split('@')[0] || 'Parent').replace('.', ' ');
       const cleanName = parentNameVal.charAt(0).toUpperCase() + parentNameVal.slice(1);
       
@@ -323,10 +356,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const signup = async (name: string, email: string, phone: string, cName: string, cClass: string) => {
     try {
+      resetStateToDefaults(cName);
+
       setParentName(name);
       setParentEmail(email);
       setParentPhone(phone);
-      setChildName(cName);
       setChildClass(cClass);
       setIsLoggedIn(true);
 
@@ -337,7 +371,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await AsyncStorage.setItem('@schuber_child_name', cName);
       await AsyncStorage.setItem('@schuber_child_class', cClass);
       
-      addAlert('Account Created', 'Welcome to Schuber parent portal. Safety first, always.', 'info');
+      setAlerts([
+        {
+          id: Date.now().toString(),
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          title: 'Account Created',
+          message: 'Welcome to Schuber parent portal. Safety first, always.',
+          type: 'info',
+        },
+        ...getDefaultAlerts(cName),
+      ]);
     } catch (e) {
       console.error('Failed to save signup session', e);
     }
@@ -347,7 +390,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       setIsLoggedIn(false);
       setSosTriggered(false);
+
       await AsyncStorage.removeItem('@schuber_is_logged_in');
+      await AsyncStorage.removeItem('@schuber_parent_name');
+      await AsyncStorage.removeItem('@schuber_parent_email');
+      await AsyncStorage.removeItem('@schuber_parent_phone');
+      await AsyncStorage.removeItem('@schuber_child_name');
+      await AsyncStorage.removeItem('@schuber_child_class');
+
+      resetStateToDefaults();
     } catch (e) {
       console.error('Failed to clear login session', e);
     }
