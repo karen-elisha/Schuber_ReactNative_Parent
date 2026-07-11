@@ -15,7 +15,7 @@ import SchuberLogo from '../components/SchuberLogo';
 import { Ionicons } from '@expo/vector-icons';
 
 interface HomeScreenProps {
-  onNavigate: (screen: 'profile') => void;
+  onNavigate: (screen: 'profile' | 'subscriptions') => void;
 }
 
 export default function HomeScreen({ onNavigate }: HomeScreenProps) {
@@ -30,8 +30,6 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
     driverTrustScore,
     driverExperience,
     tripStatus,
-    sosTriggered,
-    triggerSOS,
     alerts,
     colors,
     currentTheme,
@@ -44,35 +42,6 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
   const [alertsVisible, setAlertsVisible] = useState(false);
 
   const isTabBarVisible = !historyVisible && !alertsVisible;
-
-  // SOS Countdown Abort State
-  const [sosCountdown, setSosCountdown] = useState<number | null>(null);
-
-  // SOS Countdown Timer Effect
-  useEffect(() => {
-    if (sosCountdown === null) return;
-
-    if (sosCountdown === 0) {
-      triggerSOS(true);
-      setSosCountdown(null);
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      setSosCountdown(sosCountdown - 1);
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, [sosCountdown]);
-
-  const handleSOSPress = () => {
-    if (sosTriggered) {
-      triggerSOS(false);
-      Alert.alert('SOS Cleared', 'Emergency signal cancelled.');
-    } else {
-      setSosCountdown(3);
-    }
-  };
 
   const handleCallDriver = () => {
     Alert.alert(
@@ -125,19 +94,6 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
           </View>
         </View>
 
-        {/* SOS ACTIVE BANNER */}
-        {sosTriggered && (
-          <View style={[styles.sosAlertBanner, { backgroundColor: colors.danger }]}>
-            <Ionicons name="alert-circle" size={24} color="#FFFFFF" style={{ marginRight: 10 }} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.sosAlertTitle}>SOS EMERGENCY BROADCAST ACTIVE</Text>
-              <Text style={styles.sosAlertDesc}>Emergency services & backup drivers notified.</Text>
-            </View>
-            <TouchableOpacity style={styles.sosAlertCancelBtn} onPress={() => triggerSOS(false)}>
-              <Text style={[styles.sosAlertCancelText, { color: colors.danger }]}>Cancel</Text>
-            </TouchableOpacity>
-          </View>
-        )}
 
         {/* The Live Interactive Simulated Map */}
         <SimulatedMap />
@@ -187,22 +143,6 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
           <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>Quick Safety Actions</Text>
           <View style={styles.actionButtonsRow}>
             
-            {/* SOS Button */}
-            <TouchableOpacity
-              style={[styles.actionButtonCard, styles.sosButton, { backgroundColor: colors.danger, borderColor: colors.danger }, sosTriggered && styles.sosActiveButton]}
-              activeOpacity={0.8}
-              onPress={handleSOSPress}
-            >
-              <View style={[styles.actionIconBg, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
-                <Ionicons name="warning" size={22} color="#FFF" />
-              </View>
-              <Text style={[styles.actionTitle, { color: '#FFF' }]}>
-                {sosTriggered ? 'SOS Active' : 'One-Tap SOS'}
-              </Text>
-              <Text style={[styles.actionDesc, { color: 'rgba(255, 255, 255, 0.8)' }]}>
-                {sosTriggered ? 'Tap to Clear' : 'Emergency trigger'}
-              </Text>
-            </TouchableOpacity>
 
             {/* Trip History */}
             <TouchableOpacity
@@ -235,28 +175,6 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
 
       </ScrollView>
 
-      {/* SOS Abort Timer Overlay Modal */}
-      {sosCountdown !== null && (
-        <Modal transparent visible={sosCountdown !== null}>
-          <View style={styles.sosCountdownOverlay}>
-            <View style={[styles.sosCountdownCard, { backgroundColor: colors.card }]}>
-              <Ionicons name="warning" size={48} color={colors.danger} style={{ marginBottom: 12 }} />
-              <Text style={[styles.sosCountdownHeading, { color: colors.danger }]}>INITIATING SOS CALL</Text>
-              <Text style={[styles.sosCountdownSub, { color: colors.textSecondary }]}>
-                Broadcasting emergency coordinates to drivers and dispatchers in:
-              </Text>
-              
-              <View style={[styles.timerCircle, { borderColor: colors.danger }]}>
-                <Text style={[styles.timerText, { color: colors.danger }]}>{sosCountdown}</Text>
-              </View>
-
-              <TouchableOpacity style={styles.cancelSosBtn} onPress={() => setSosCountdown(null)}>
-                <Text style={styles.cancelSosBtnText}>TAP TO CANCEL</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
-      )}
 
       {/* Modal 1: Trip History */}
       {historyVisible && (
@@ -358,6 +276,11 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
           <TouchableOpacity style={styles.tabItem} activeOpacity={0.7}>
             <Ionicons name="map" size={22} color={colors.tabActive} />
             <Text style={[styles.tabLabel, { color: colors.tabActive, fontWeight: '700' }]}>Live Track</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.tabItem} activeOpacity={0.7} onPress={() => onNavigate('subscriptions')}>
+            <Ionicons name="card-outline" size={22} color={colors.tabInactive} />
+            <Text style={[styles.tabLabel, { color: colors.tabInactive }]}>Subscription</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.tabItem} activeOpacity={0.7} onPress={() => onNavigate('profile')}>

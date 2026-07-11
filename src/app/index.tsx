@@ -6,10 +6,11 @@ import LoginScreen from '../screens/LoginScreen';
 import SignupScreen from '../screens/SignupScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import SubscriptionScreen from '../screens/SubscriptionScreen';
 import SchuberLogo from '../components/SchuberLogo';
 
 type AuthScreens = 'welcome' | 'login' | 'signup';
-type AppScreens = 'home' | 'profile';
+type AppScreens = 'home' | 'profile' | 'subscriptions';
 
 export default function Index() {
   const { isLoggedIn, isLoading, colors, currentTheme } = useApp();
@@ -37,7 +38,7 @@ export default function Index() {
         }
         return false; // Exit app
       } else {
-        if (appScreen === 'profile') {
+        if (appScreen === 'profile' || appScreen === 'subscriptions') {
           setAppScreen('home');
           return true; // Intercepted, go back to tracking dashboard
         }
@@ -68,10 +69,14 @@ export default function Index() {
     return (
       <View style={[styles.appContainer, { backgroundColor: colors.background }]}>
         <StatusBar barStyle={currentTheme === 'dark' ? 'light-content' : 'dark-content'} />
-        {appScreen === 'home' ? (
+        {appScreen === 'home' && (
           <HomeScreen onNavigate={(screen) => setAppScreen(screen)} />
-        ) : (
+        )}
+        {appScreen === 'profile' && (
           <ProfileScreen onNavigate={(screen) => setAppScreen(screen)} />
+        )}
+        {appScreen === 'subscriptions' && (
+          <SubscriptionScreen onNavigate={(screen) => setAppScreen(screen)} />
         )}
       </View>
     );

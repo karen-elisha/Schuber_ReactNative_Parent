@@ -1,19 +1,19 @@
+import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SchuberLogo from '../components/SchuberLogo';
 import { useApp } from '../context/AppContext';
-import { Ionicons } from '@expo/vector-icons';
 
 interface SignupScreenProps {
   onNavigate: (screen: 'login' | 'welcome' | 'home') => void;
@@ -22,14 +22,15 @@ interface SignupScreenProps {
 export default function SignupScreen({ onNavigate }: SignupScreenProps) {
   const { signup, colors, currentTheme } = useApp();
   const insets = useSafeAreaInsets();
-  
+
   const [parentName, setParentName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [childName, setChildName] = useState('');
   const [childClass, setChildClass] = useState('');
   const [password, setPassword] = useState('');
-  
+  const [showPassword, setShowPassword] = useState(false);
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -46,6 +47,10 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
       setError('Please enter your mobile phone number.');
       return;
     }
+    if (phone.trim().length !== 10) {
+      setError('Phone number must be exactly 10 digits.');
+      return;
+    }
     if (!childName.trim()) {
       setError('Please enter your child\'s name.');
       return;
@@ -58,26 +63,41 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
       setError('Please create a secure password.');
       return;
     }
+    if (password.trim().length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
 
     setError('');
     setLoading(true);
 
-    setTimeout(async () => {
-      try {
-        await signup(
-          parentName.trim(),
-          email.trim(),
-          phone.trim(),
-          childName.trim(),
-          childClass.trim()
-        );
-        setLoading(false);
-        onNavigate('home');
-      } catch (e) {
-        setLoading(false);
-        setError('Registration failed. Please try again.');
+    try {
+      await signup(
+        parentName.trim(),
+        email.trim(),
+        phone.trim(),
+        childName.trim(),
+        childClass.trim(),
+        password.trim()
+      );
+      setLoading(false);
+      onNavigate('home');
+    } catch (e: any) {
+      setLoading(false);
+      let msg = 'Registration failed. Please try again.';
+      if (e && e.code === 'auth/email-already-in-use') {
+        msg = 'The email address is already in use by another account.';
+      } else if (e && e.code === 'auth/invalid-email') {
+        msg = 'Please enter a valid email address.';
+      } else if (e && e.code === 'auth/weak-password') {
+        msg = 'The password is too weak. Please use at least 6 characters.';
+      } else if (e && e.code === 'auth/operation-not-allowed') {
+        msg = 'Email/Password sign-up is not enabled. Please enable it in the Firebase console.';
+      } else if (e && e.message) {
+        msg = e.message;
       }
-    }, 1500);
+      setError(msg);
+    }
   };
 
   const isDark = currentTheme === 'dark';
@@ -89,11 +109,11 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          
+
           {/* Back Button */}
           <View style={styles.headerRow}>
-            <TouchableOpacity 
-              style={[styles.backButton, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} 
+            <TouchableOpacity
+              style={[styles.backButton, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}
               onPress={() => onNavigate('welcome')}
             >
               <Ionicons name="arrow-back" size={24} color={colors.text} />
@@ -163,14 +183,17 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
               <View style={[styles.inputWrapper, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
                 <Ionicons name="phone-portrait-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
                 <TextInput
-                  placeholder="e.g. +91 98765 43210"
+                  placeholder="e.g. 9876543210 (10 digits)"
                   placeholderTextColor={colors.textSecondary}
                   value={phone}
                   onChangeText={(txt) => {
-                    setPhone(txt);
+                    // Only allow numbers and limit input
+                    const cleanTxt = txt.replace(/[^0-9]/g, '');
+                    setPhone(cleanTxt);
                     setError('');
                   }}
-                  keyboardType="phone-pad"
+                  keyboardType="numeric"
+                  maxLength={10}
                   style={[styles.textInput, { color: colors.text }]}
                 />
               </View>
@@ -189,9 +212,19 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
                     setPassword(txt);
                     setError('');
                   }}
-                  secureTextEntry
+                  secureTextEntry={!showPassword}
                   style={[styles.textInput, { color: colors.text }]}
                 />
+                <TouchableOpacity 
+                  onPress={() => setShowPassword(!showPassword)}
+                  style={{ padding: 4 }}
+                >
+                  <Ionicons 
+                    name={showPassword ? "eye-off-outline" : "eye-outline"} 
+                    size={20} 
+                    color={colors.textSecondary} 
+                  />
+                </TouchableOpacity>
               </View>
             </View>
 

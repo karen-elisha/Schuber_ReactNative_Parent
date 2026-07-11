@@ -1,7 +1,22 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
+
+// Firebase imports
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from 'firebase/auth';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc
+} from 'firebase/firestore';
+import { auth, db } from '../config/firebase';
 
 export type TripStatus = 'waiting' | 'boarded' | 'in_transit' | 'arriving' | 'arrived';
 export type ThemeMode = 'light' | 'dark';
@@ -101,8 +116,8 @@ export interface AppContextType {
   sosTriggered: boolean;
   alerts: AlertItem[];
   isLoading: boolean;
-  login: (email: string, name?: string) => Promise<void>;
-  signup: (name: string, email: string, phone: string, childName: string, childClass: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (name: string, email: string, phone: string, childName: string, childClass: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (name: string, email: string, phone: string, childName: string, childClass: string) => Promise<void>;
   triggerSOS: (status: boolean) => void;
@@ -221,44 +236,86 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAlerts(getDefaultAlerts(cName));
   };
 
-  // Load Session and Theme configuration
+  // Listen to Firebase Auth state changes and load Theme config
   useEffect(() => {
-    async function loadSession() {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       try {
-        const storedLogin = await AsyncStorage.getItem('@schuber_is_logged_in');
+        if (firebaseUser) {
+          // User is signed in, fetch details from Firestore
+          const userDocRef = doc(db, 'users', firebaseUser.uid);
+          let userData: any = null;
+          let docFetched = false;
+
+          try {
+            const userDocSnap = await getDoc(userDocRef);
+            if (userDocSnap.exists()) {
+              userData = userDocSnap.data();
+              docFetched = true;
+            }
+          } catch (firestoreError) {
+            console.warn('Firestore fetch failed (possibly offline), falling back to AsyncStorage details:', firestoreError);
+          }
+
+          if (docFetched && userData) {
+            setParentName(userData.parentName || 'Parent');
+            setParentEmail(userData.email || firebaseUser.email || '');
+            setParentPhone(userData.phone || '');
+            setChildName(userData.childName || 'Liam Jenkins');
+            setChildClass(userData.childClass || 'Class 4-B');
+
+            // Also store details in AsyncStorage for quick initial offline access
+            await AsyncStorage.setItem('@schuber_parent_name', userData.parentName || '');
+            await AsyncStorage.setItem('@schuber_parent_email', userData.email || firebaseUser.email || '');
+            await AsyncStorage.setItem('@schuber_parent_phone', userData.phone || '');
+            await AsyncStorage.setItem('@schuber_child_name', userData.childName || '');
+            await AsyncStorage.setItem('@schuber_child_class', userData.childClass || '');
+          } else {
+            // Document doesn't exist or fetch failed, try local storage fallback
+            const storedParentName = await AsyncStorage.getItem('@schuber_parent_name');
+            const storedParentEmail = await AsyncStorage.getItem('@schuber_parent_email');
+            const storedParentPhone = await AsyncStorage.getItem('@schuber_parent_phone');
+            const storedChildName = await AsyncStorage.getItem('@schuber_child_name');
+            const storedChildClass = await AsyncStorage.getItem('@schuber_child_class');
+
+            if (storedParentName) setParentName(storedParentName);
+            if (storedParentEmail) setParentEmail(storedParentEmail);
+            if (storedParentPhone) setParentPhone(storedParentPhone);
+            if (storedChildName) {
+              setChildName(storedChildName);
+              setAlerts(getDefaultAlerts(storedChildName));
+            }
+            if (storedChildClass) setChildClass(storedChildClass);
+          }
+
+          setIsLoggedIn(true);
+          await AsyncStorage.setItem('@schuber_is_logged_in', 'true');
+        } else {
+          // User is signed out, clear local cache details but keep theme
+          setIsLoggedIn(false);
+          await AsyncStorage.setItem('@schuber_is_logged_in', 'false');
+        }
+      } catch (e) {
+        console.error('Error handling auth state change', e);
+      } finally {
+        setIsLoading(false);
+      }
+    });
+
+    async function loadTheme() {
+      try {
         const storedTheme = await AsyncStorage.getItem('@schuber_theme_mode');
-        
         if (storedTheme === 'light' || storedTheme === 'dark') {
           setThemeModeState(storedTheme);
         } else {
           setThemeModeState('light');
         }
-        
-        if (storedLogin === 'true') {
-          const storedParentName = await AsyncStorage.getItem('@schuber_parent_name');
-          const storedParentEmail = await AsyncStorage.getItem('@schuber_parent_email');
-          const storedParentPhone = await AsyncStorage.getItem('@schuber_parent_phone');
-          const storedChildName = await AsyncStorage.getItem('@schuber_child_name');
-          const storedChildClass = await AsyncStorage.getItem('@schuber_child_class');
-          
-          if (storedParentName) setParentName(storedParentName);
-          if (storedParentEmail) setParentEmail(storedParentEmail);
-          if (storedParentPhone) setParentPhone(storedParentPhone);
-          if (storedChildName) {
-            setChildName(storedChildName);
-            setAlerts(getDefaultAlerts(storedChildName));
-          }
-          if (storedChildClass) setChildClass(storedChildClass);
-          
-          setIsLoggedIn(true);
-        }
       } catch (e) {
-        console.error('Failed to load session', e);
-      } finally {
-        setIsLoading(false);
+        console.error('Failed to load theme', e);
       }
     }
-    loadSession();
+    loadTheme();
+
+    return () => unsubscribe();
   }, []);
 
   // Theme modifier
@@ -335,32 +392,94 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     triggerLocalPushNotification(title, message);
   };
 
-  const login = async (email: string, name?: string) => {
+  const login = async (email: string, password: string) => {
     try {
       resetStateToDefaults();
+      // Sign in via Firebase Auth
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
 
-      const parentNameVal = name || (email.split('@')[0] || 'Parent').replace('.', ' ');
-      const cleanName = parentNameVal.charAt(0).toUpperCase() + parentNameVal.slice(1);
-      
-      setParentName(cleanName);
-      setParentEmail(email);
+      // Fetch details from Firestore immediately
+      const userDocRef = doc(db, 'users', firebaseUser.uid);
+      let userData: any = null;
+      let docFetched = false;
+
+      try {
+        const userDocSnap = await getDoc(userDocRef);
+        if (userDocSnap.exists()) {
+          userData = userDocSnap.data();
+          docFetched = true;
+        }
+      } catch (firestoreError) {
+        console.warn('Firestore fetch failed during login:', firestoreError);
+      }
+
+      let finalName = '';
+      let finalEmail = email;
+      let finalPhone = '';
+      let finalChildName = 'Liam Jenkins';
+      let finalChildClass = 'Class 4-B';
+
+      if (docFetched && userData) {
+        finalName = userData.parentName || '';
+        finalPhone = userData.phone || '';
+        finalChildName = userData.childName || 'Liam Jenkins';
+        finalChildClass = userData.childClass || 'Class 4-B';
+      }
+
+      if (!finalName) {
+        const parentNameVal = email.split('@')[0] || 'Parent';
+        finalName = parentNameVal.charAt(0).toUpperCase() + parentNameVal.slice(1);
+      }
+
+      setParentName(finalName);
+      setParentEmail(finalEmail);
+      setParentPhone(finalPhone);
+      setChildName(finalChildName);
+      setChildClass(finalChildClass);
       setIsLoggedIn(true);
-      
+
       await AsyncStorage.setItem('@schuber_is_logged_in', 'true');
-      await AsyncStorage.setItem('@schuber_parent_name', cleanName);
-      await AsyncStorage.setItem('@schuber_parent_email', email);
+      await AsyncStorage.setItem('@schuber_parent_name', finalName);
+      await AsyncStorage.setItem('@schuber_parent_email', finalEmail);
+      await AsyncStorage.setItem('@schuber_parent_phone', finalPhone);
+      await AsyncStorage.setItem('@schuber_child_name', finalChildName);
+      await AsyncStorage.setItem('@schuber_child_class', finalChildClass);
     } catch (e) {
-      console.error('Failed to save login session', e);
+      console.error('Failed to login via Firebase', e);
+      throw e;
     }
   };
 
-  const signup = async (name: string, email: string, phone: string, cName: string, cClass: string) => {
+  const signup = async (name: string, email: string, phone: string, cName: string, cClass: string, password: string) => {
     try {
       resetStateToDefaults(cName);
+
+      // Create user via Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
+
+      // Save details to Firestore
+      try {
+        const userDocRef = doc(db, 'users', firebaseUser.uid);
+        await setDoc(userDocRef, {
+          parentName: name,
+          email: email,
+          phone: phone,
+          childName: cName,
+          childClass: cClass,
+          createdAt: new Date().toISOString(),
+          memberSince: 'July 2026',
+          subscriptionActive: true,
+        });
+      } catch (firestoreError) {
+        console.warn('Firestore write failed during signup (possibly offline):', firestoreError);
+      }
 
       setParentName(name);
       setParentEmail(email);
       setParentPhone(phone);
+      setChildName(cName);
       setChildClass(cClass);
       setIsLoggedIn(true);
 
@@ -370,7 +489,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await AsyncStorage.setItem('@schuber_parent_phone', phone);
       await AsyncStorage.setItem('@schuber_child_name', cName);
       await AsyncStorage.setItem('@schuber_child_class', cClass);
-      
+
       setAlerts([
         {
           id: Date.now().toString(),
@@ -382,12 +501,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ...getDefaultAlerts(cName),
       ]);
     } catch (e) {
-      console.error('Failed to save signup session', e);
+      console.error('Failed to signup via Firebase', e);
+      throw e;
     }
   };
 
   const logout = async () => {
     try {
+      await signOut(auth);
       setIsLoggedIn(false);
       setSosTriggered(false);
 
@@ -417,10 +538,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await AsyncStorage.setItem('@schuber_parent_phone', phone);
       await AsyncStorage.setItem('@schuber_child_name', cName);
       await AsyncStorage.setItem('@schuber_child_class', cClass);
-      
+
+      // Update in Firestore if logged in
+      if (auth.currentUser) {
+        try {
+          const userDocRef = doc(db, 'users', auth.currentUser.uid);
+          await updateDoc(userDocRef, {
+            parentName: name,
+            email: email,
+            phone: phone,
+            childName: cName,
+            childClass: cClass
+          });
+        } catch (firestoreError) {
+          console.warn('Firestore update failed (possibly offline):', firestoreError);
+        }
+      }
+
       addAlert('Profile Updated', 'Your profile details have been updated.', 'info');
     } catch (e) {
       console.error('Failed to update profile details', e);
+      throw e;
     }
   };
 

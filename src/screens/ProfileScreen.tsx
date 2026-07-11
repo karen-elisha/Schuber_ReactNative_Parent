@@ -15,7 +15,7 @@ import { useApp, ThemeMode } from '../context/AppContext';
 import { Ionicons } from '@expo/vector-icons';
 
 interface ProfileScreenProps {
-  onNavigate: (screen: 'home') => void;
+  onNavigate: (screen: 'home' | 'subscriptions') => void;
 }
 
 export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
@@ -44,11 +44,10 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
 
   // Modal States
   const [editVisible, setEditVisible] = useState(false);
-  const [planVisible, setPlanVisible] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [themePickerVisible, setThemePickerVisible] = useState(false);
 
-  const isTabBarVisible = !editVisible && !planVisible && !passwordVisible && !themePickerVisible;
+  const isTabBarVisible = !editVisible && !passwordVisible && !themePickerVisible;
 
   // Edit Profile Form State
   const [editName, setEditName] = useState(parentName);
@@ -61,10 +60,6 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
-  // Payment Simulation State
-  const [paymentStep, setPaymentStep] = useState<'idle' | 'app_select' | 'processing' | 'success'>('idle');
-  const [selectedUPIApp, setSelectedUPIApp] = useState('');
 
   const handleEditSave = async () => {
     if (!editName.trim() || !editEmail.trim() || !editPhone.trim() || !editChildName.trim() || !editChildClass.trim()) {
@@ -95,25 +90,6 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     setConfirmPassword('');
     setPasswordVisible(false);
     Alert.alert('Success', 'Password updated successfully.');
-  };
-
-  const startUPISubscription = () => {
-    setPaymentStep('app_select');
-  };
-
-  const selectUPIApp = (app: string) => {
-    setSelectedUPIApp(app);
-    setPaymentStep('processing');
-    
-    setTimeout(() => {
-      setPaymentStep('success');
-      activateSubscription();
-    }, 2000);
-  };
-
-  const resetPaymentSimulator = () => {
-    setPaymentStep('idle');
-    setSelectedUPIApp('');
   };
 
   const handleLogout = () => {
@@ -264,26 +240,7 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
             </TouchableOpacity>
 
-            {/* View Plan */}
-            <TouchableOpacity style={[styles.actionRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]} onPress={() => setPlanVisible(true)}>
-              <View style={styles.actionLeft}>
-                <View
-                  style={[
-                    styles.actionIconWrapper,
-                    { backgroundColor: subscriptionActive ? colors.successBg : colors.dangerBg },
-                  ]}
-                >
-                  <Ionicons name="card" size={18} color={subscriptionActive ? colors.success : colors.danger} />
-                </View>
-                <View>
-                  <Text style={[styles.actionText, { color: colors.text }]}>View Subscription Plan</Text>
-                  <Text style={[styles.actionSubText, { color: colors.textSecondary }]}>
-                    {subscriptionActive ? 'Active • ₹1,200/mo' : 'Expired • Needs Renewal'}
-                  </Text>
-                </View>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-            </TouchableOpacity>
+
 
             {/* App Theme switch */}
             <TouchableOpacity style={[styles.actionRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]} onPress={() => setThemePickerVisible(true)}>
@@ -469,133 +426,17 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         </View>
       )}
 
-      {/* Subscription & UPI simulation Modal */}
-      {planVisible && (
-        <View style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}>
-          <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.4)' }]}>
-            <View style={[styles.modalContent, { backgroundColor: colors.card, paddingBottom: insets.bottom || 20 }]}>
-              <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
-                <Text style={[styles.modalHeading, { color: colors.text }]}>Subscription Plan</Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setPlanVisible(false);
-                    resetPaymentSimulator();
-                  }}
-                >
-                  <Ionicons name="close" size={24} color={colors.text} />
-                </TouchableOpacity>
-              </View>
-
-              <View style={{ paddingBottom: 40 }}>
-                {paymentStep === 'idle' && (
-                  <View>
-                    <View style={[styles.planCard, { borderColor: colors.primary }]}>
-                      <Text style={styles.planHeader}>Monthly Tracking Plan</Text>
-                      <Text style={styles.planTitle}>{subscriptionPlan}</Text>
-                      <Text style={styles.planCost}>₹1,200/month</Text>
-                      <Text style={styles.planFeatures}>
-                        ✓ Live GPS Tracking • ✓ verified Trust Score™ • ✓ SOS Button • ✓ Arriving Alerts
-                      </Text>
-                    </View>
-
-                    <View style={[styles.statusBox, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
-                      <Text style={[styles.statusLabel, { color: colors.textSecondary }]}>Current Status:</Text>
-                      <View style={styles.statusRow}>
-                        <View
-                          style={[
-                            styles.statusDot,
-                            { backgroundColor: subscriptionActive ? colors.success : colors.danger },
-                          ]}
-                        />
-                        <Text style={[styles.statusTextValue, { color: colors.text }]}>
-                          {subscriptionActive
-                            ? 'Active (Renewable in 30 Days)'
-                            : 'Suspended (Renew now to track van)'}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <TouchableOpacity style={[styles.upiBtn, { backgroundColor: colors.primary }]} onPress={startUPISubscription}>
-                      <Ionicons name="wallet-outline" size={18} color="#000" style={{ marginRight: 6 }} />
-                      <Text style={styles.upiBtnText}>
-                        {subscriptionActive ? 'Simulate Renewal Payment' : 'Pay ₹1,200 via UPI'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-
-                {paymentStep === 'app_select' && (
-                  <View>
-                    <Text style={[styles.upiAppHeading, { color: colors.text }]}>Select UPI Payment App</Text>
-                    <Text style={[styles.upiAppSub, { color: colors.textSecondary }]}>Choose an app on your phone to complete simulation:</Text>
-                    
-                    <View style={styles.upiAppList}>
-                      <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('Google Pay')}>
-                        <Ionicons name="wallet-outline" size={24} color="#4285F4" style={{ marginRight: 12 }} />
-                        <Text style={[styles.upiAppName, { color: colors.text }]}>Google Pay (GPay)</Text>
-                        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-                      </TouchableOpacity>
-
-                      <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('PhonePe')}>
-                        <Ionicons name="card-outline" size={24} color="#5E35B1" style={{ marginRight: 12 }} />
-                        <Text style={[styles.upiAppName, { color: colors.text }]}>PhonePe</Text>
-                        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-                      </TouchableOpacity>
-
-                      <TouchableOpacity style={[styles.upiAppRow, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} onPress={() => selectUPIApp('Paytm UPI')}>
-                        <Ionicons name="phone-portrait-outline" size={24} color="#00B0FF" style={{ marginRight: 12 }} />
-                        <Text style={[styles.upiAppName, { color: colors.text }]}>Paytm UPI</Text>
-                        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-                      </TouchableOpacity>
-                    </View>
-
-                    <TouchableOpacity style={[styles.upiBackBtn, { borderColor: colors.text }]} onPress={resetPaymentSimulator}>
-                      <Text style={[styles.upiBackBtnText, { color: colors.text }]}>Back</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-
-                {paymentStep === 'processing' && (
-                  <View style={styles.paymentCenter}>
-                    <ActivityIndicator size="large" color={colors.primary} />
-                    <Text style={[styles.paymentProcessingText, { color: colors.text }]}>
-                      Requesting payment authorization from {selectedUPIApp}...
-                    </Text>
-                    <Text style={[styles.paymentSecuringText, { color: colors.textSecondary }]}>Secured via UPI Auto-Confirm</Text>
-                  </View>
-                )}
-
-                {paymentStep === 'success' && (
-                  <View style={styles.paymentCenter}>
-                    <Ionicons name="checkmark-circle" size={56} color={colors.success} style={{ marginBottom: 12 }} />
-                    <Text style={[styles.paymentSuccessText, { color: colors.success }]}>TRANSACTION SUCCESSFUL</Text>
-                    <Text style={[styles.paymentSuccessSub, { color: colors.textSecondary }]}>
-                      ₹1,200 debited successfully. Your Schuber monthly parent portal access has been renewed.
-                    </Text>
-                    
-                    <TouchableOpacity
-                      style={styles.successCloseBtn}
-                      onPress={() => {
-                        setPlanVisible(false);
-                        resetPaymentSimulator();
-                      }}
-                    >
-                      <Text style={styles.successCloseBtnText}>Done</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            </View>
-          </View>
-        </View>
-      )}
-
       {/* Sleek Bottom Navigation Tab Bar (Simulated) */}
       {isTabBarVisible && (
         <View style={[styles.bottomTabBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
           <TouchableOpacity style={styles.tabItem} activeOpacity={0.7} onPress={() => onNavigate('home')}>
             <Ionicons name="map-outline" size={22} color={colors.tabInactive} />
             <Text style={[styles.tabLabel, { color: colors.tabInactive }]}>Live Track</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.tabItem} activeOpacity={0.7} onPress={() => onNavigate('subscriptions')}>
+            <Ionicons name="card-outline" size={22} color={colors.tabInactive} />
+            <Text style={[styles.tabLabel, { color: colors.tabInactive }]}>Subscription</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.tabItem} activeOpacity={0.7}>

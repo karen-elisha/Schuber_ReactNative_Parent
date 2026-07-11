@@ -1,19 +1,19 @@
+import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SchuberLogo from '../components/SchuberLogo';
 import { useApp } from '../context/AppContext';
-import { Ionicons } from '@expo/vector-icons';
 
 interface LoginScreenProps {
   onNavigate: (screen: 'signup' | 'welcome' | 'home') => void;
@@ -24,6 +24,7 @@ export default function LoginScreen({ onNavigate }: LoginScreenProps) {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -44,16 +45,26 @@ export default function LoginScreen({ onNavigate }: LoginScreenProps) {
     setError('');
     setLoading(true);
 
-    setTimeout(async () => {
-      try {
-        await login(email.trim());
-        setLoading(false);
-        onNavigate('home');
-      } catch (e) {
-        setLoading(false);
-        setError('Login failed. Please try again.');
+    try {
+      await login(email.trim(), password.trim());
+      setLoading(false);
+      onNavigate('home');
+    } catch (e: any) {
+      setLoading(false);
+      let msg = 'Login failed. Please try again.';
+      if (e && (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found')) {
+        msg = 'Invalid email or password.';
+      } else if (e && e.code === 'auth/invalid-email') {
+        msg = 'Please enter a valid email address.';
+      } else if (e && e.code === 'auth/user-disabled') {
+        msg = 'This user account has been disabled.';
+      } else if (e && e.code === 'auth/too-many-requests') {
+        msg = 'Too many failed login attempts. Please try again later.';
+      } else if (e && e.message) {
+        msg = e.message;
       }
-    }, 1200);
+      setError(msg);
+    }
   };
 
   const isDark = currentTheme === 'dark';
@@ -65,11 +76,11 @@ export default function LoginScreen({ onNavigate }: LoginScreenProps) {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          
+
           {/* Header navigation (Back Button) */}
           <View style={styles.headerRow}>
-            <TouchableOpacity 
-              style={[styles.backButton, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]} 
+            <TouchableOpacity
+              style={[styles.backButton, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}
               onPress={() => onNavigate('welcome')}
             >
               <Ionicons name="arrow-back" size={24} color={colors.text} />
@@ -125,10 +136,20 @@ export default function LoginScreen({ onNavigate }: LoginScreenProps) {
                     setPassword(txt);
                     setError('');
                   }}
-                  secureTextEntry
+                  secureTextEntry={!showPassword}
                   autoCapitalize="none"
                   style={[styles.textInput, { color: colors.text }]}
                 />
+                <TouchableOpacity 
+                  onPress={() => setShowPassword(!showPassword)}
+                  style={{ padding: 4 }}
+                >
+                  <Ionicons 
+                    name={showPassword ? "eye-off-outline" : "eye-outline"} 
+                    size={20} 
+                    color={colors.textSecondary} 
+                  />
+                </TouchableOpacity>
               </View>
             </View>
 
