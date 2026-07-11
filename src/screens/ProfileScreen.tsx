@@ -28,6 +28,8 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     subscriptionPlan,
     childName,
     childClass,
+    childAge,
+    numberOfChildren,
     childSchool,
     pickupLocation,
     dropLocation,
@@ -55,6 +57,11 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [editPhone, setEditPhone] = useState(parentPhone);
   const [editChildName, setEditChildName] = useState(childName);
   const [editChildClass, setEditChildClass] = useState(childClass);
+  const [editChildAge, setEditChildAge] = useState(childAge);
+  const [editNumberOfChildren, setEditNumberOfChildren] = useState(numberOfChildren);
+  const [editChildSchool, setEditChildSchool] = useState(childSchool);
+  const [editPickupLocation, setEditPickupLocation] = useState(pickupLocation);
+  const [editDropLocation, setEditDropLocation] = useState(dropLocation);
 
   // Change Password Form State
   const [oldPassword, setOldPassword] = useState('');
@@ -62,11 +69,19 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const handleEditSave = async () => {
-    if (!editName.trim() || !editEmail.trim() || !editPhone.trim() || !editChildName.trim() || !editChildClass.trim()) {
+    if (!editName.trim() || !editEmail.trim() || !editPhone.trim() || !editChildName.trim() || !editChildClass.trim() || !editChildAge.trim() || !editNumberOfChildren.trim() || !editChildSchool.trim() || !editPickupLocation.trim() || !editDropLocation.trim()) {
       Alert.alert('Validation Error', 'All profile and student fields are required.');
       return;
     }
-    await updateProfile(editName, editEmail, editPhone, editChildName, editChildClass);
+    if (isNaN(Number(editChildAge)) || Number(editChildAge) <= 0 || Number(editChildAge) > 25) {
+      Alert.alert('Validation Error', 'Please enter a valid age for your child.');
+      return;
+    }
+    if (isNaN(Number(editNumberOfChildren)) || Number(editNumberOfChildren) <= 0 || Number(editNumberOfChildren) > 20) {
+      Alert.alert('Validation Error', 'Please enter a valid number of children.');
+      return;
+    }
+    await updateProfile(editName, editEmail, editPhone, editChildName, editChildClass, editChildAge, editNumberOfChildren, editChildSchool, editPickupLocation, editDropLocation);
     setEditVisible(false);
     Alert.alert('Profile Saved', 'Your changes have been saved successfully.');
   };
@@ -189,6 +204,22 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
             </View>
 
             <View style={[styles.detailRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+              <Ionicons name="balloon-outline" size={18} color={colors.textSecondary} style={styles.rowIcon} />
+              <View>
+                <Text style={[styles.rowLabel, { color: colors.textSecondary }]}>Child's Age</Text>
+                <Text style={[styles.rowValue, { color: colors.text }]}>{childAge} years</Text>
+              </View>
+            </View>
+
+            <View style={[styles.detailRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+              <Ionicons name="people-outline" size={18} color={colors.textSecondary} style={styles.rowIcon} />
+              <View>
+                <Text style={[styles.rowLabel, { color: colors.textSecondary }]}>Number of Children Enrolled</Text>
+                <Text style={[styles.rowValue, { color: colors.text }]}>{numberOfChildren}</Text>
+              </View>
+            </View>
+
+            <View style={[styles.detailRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
               <Ionicons name="business-outline" size={18} color={colors.textSecondary} style={styles.rowIcon} />
               <View>
                 <Text style={[styles.rowLabel, { color: colors.textSecondary }]}>School Academy</Text>
@@ -228,6 +259,11 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 setEditPhone(parentPhone);
                 setEditChildName(childName);
                 setEditChildClass(childClass);
+                setEditChildAge(childAge);
+                setEditNumberOfChildren(numberOfChildren);
+                setEditChildSchool(childSchool);
+                setEditPickupLocation(pickupLocation);
+                setEditDropLocation(dropLocation);
                 setEditVisible(true);
               }}
             >
@@ -322,6 +358,33 @@ export default function ProfileScreen({ onNavigate }: ProfileScreenProps) {
 
                 <Text style={[styles.inputLabel, { color: colors.text }]}>Child Class / Grade</Text>
                 <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editChildClass} onChangeText={setEditChildClass} />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Child's Age</Text>
+                <TextInput
+                  style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
+                  value={editChildAge}
+                  onChangeText={(txt) => setEditChildAge(txt.replace(/[^0-9]/g, ''))}
+                  keyboardType="numeric"
+                  maxLength={2}
+                />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Number of Children Enrolled</Text>
+                <TextInput
+                  style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]}
+                  value={editNumberOfChildren}
+                  onChangeText={(txt) => setEditNumberOfChildren(txt.replace(/[^0-9]/g, ''))}
+                  keyboardType="numeric"
+                  maxLength={2}
+                />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>School Academy</Text>
+                <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editChildSchool} onChangeText={setEditChildSchool} />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Pickup Location</Text>
+                <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editPickupLocation} onChangeText={setEditPickupLocation} />
+
+                <Text style={[styles.inputLabel, { color: colors.text }]}>Drop Location</Text>
+                <TextInput style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.text }]} value={editDropLocation} onChangeText={setEditDropLocation} />
 
                 <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleEditSave}>
                   <Text style={styles.modalSubmitText}>Save Profile Changes</Text>

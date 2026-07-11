@@ -97,6 +97,8 @@ export interface AppContextType {
   subscriptionPlan: string;
   childName: string;
   childClass: string;
+  childAge: string;
+  numberOfChildren: string;
   childSchool: string;
   pickupLocation: string;
   dropLocation: string;
@@ -117,9 +119,9 @@ export interface AppContextType {
   alerts: AlertItem[];
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (name: string, email: string, phone: string, childName: string, childClass: string, password: string) => Promise<void>;
+  signup: (name: string, email: string, phone: string, childName: string, childClass: string, childAge: string, numberOfChildren: string, childSchool: string, pickupLocation: string, dropLocation: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  updateProfile: (name: string, email: string, phone: string, childName: string, childClass: string) => Promise<void>;
+  updateProfile: (name: string, email: string, phone: string, childName: string, childClass: string, childAge: string, numberOfChildren: string, childSchool: string, pickupLocation: string, dropLocation: string) => Promise<void>;
   triggerSOS: (status: boolean) => void;
   activateSubscription: () => void;
   resetTripSimulation: () => void;
@@ -167,6 +169,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Student Info
   const [childName, setChildName] = useState('Liam Jenkins');
   const [childClass, setChildClass] = useState('Class 4-B');
+  const [childAge, setChildAge] = useState('9');
+  const [numberOfChildren, setNumberOfChildren] = useState('1');
   const [childSchool, setChildSchool] = useState('Oakridge International School');
   const [pickupLocation, setPickupLocation] = useState('Green Glen Layout, Sector 3');
   const [dropLocation, setDropLocation] = useState('Oakridge Campus, Gate 2');
@@ -220,6 +224,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setParentPhone('+91 98765 43210');
     setChildName(cName);
     setChildClass('Class 4-B');
+    setChildAge('9');
+    setNumberOfChildren('1');
     setChildSchool('Oakridge International School');
     setPickupLocation('Green Glen Layout, Sector 3');
     setDropLocation('Oakridge Campus, Gate 2');
@@ -262,6 +268,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setParentPhone(userData.phone || '');
             setChildName(userData.childName || 'Liam Jenkins');
             setChildClass(userData.childClass || 'Class 4-B');
+            setChildAge(userData.childAge || '9');
+            setNumberOfChildren(userData.numberOfChildren || '1');
+            setChildSchool(userData.childSchool || 'Oakridge International School');
+            setPickupLocation(userData.pickupLocation || 'Green Glen Layout, Sector 3');
+            setDropLocation(userData.dropLocation || 'Oakridge Campus, Gate 2');
 
             // Also store details in AsyncStorage for quick initial offline access
             await AsyncStorage.setItem('@schuber_parent_name', userData.parentName || '');
@@ -269,6 +280,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             await AsyncStorage.setItem('@schuber_parent_phone', userData.phone || '');
             await AsyncStorage.setItem('@schuber_child_name', userData.childName || '');
             await AsyncStorage.setItem('@schuber_child_class', userData.childClass || '');
+            await AsyncStorage.setItem('@schuber_child_age', userData.childAge || '');
+            await AsyncStorage.setItem('@schuber_number_of_children', userData.numberOfChildren || '');
+            await AsyncStorage.setItem('@schuber_child_school', userData.childSchool || '');
+            await AsyncStorage.setItem('@schuber_pickup_location', userData.pickupLocation || '');
+            await AsyncStorage.setItem('@schuber_drop_location', userData.dropLocation || '');
           } else {
             // Document doesn't exist or fetch failed, try local storage fallback
             const storedParentName = await AsyncStorage.getItem('@schuber_parent_name');
@@ -276,6 +292,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const storedParentPhone = await AsyncStorage.getItem('@schuber_parent_phone');
             const storedChildName = await AsyncStorage.getItem('@schuber_child_name');
             const storedChildClass = await AsyncStorage.getItem('@schuber_child_class');
+            const storedChildAge = await AsyncStorage.getItem('@schuber_child_age');
+            const storedNumberOfChildren = await AsyncStorage.getItem('@schuber_number_of_children');
+            const storedChildSchool = await AsyncStorage.getItem('@schuber_child_school');
+            const storedPickupLocation = await AsyncStorage.getItem('@schuber_pickup_location');
+            const storedDropLocation = await AsyncStorage.getItem('@schuber_drop_location');
 
             if (storedParentName) setParentName(storedParentName);
             if (storedParentEmail) setParentEmail(storedParentEmail);
@@ -285,6 +306,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               setAlerts(getDefaultAlerts(storedChildName));
             }
             if (storedChildClass) setChildClass(storedChildClass);
+            if (storedChildAge) setChildAge(storedChildAge);
+            if (storedNumberOfChildren) setNumberOfChildren(storedNumberOfChildren);
+            if (storedChildSchool) setChildSchool(storedChildSchool);
+            if (storedPickupLocation) setPickupLocation(storedPickupLocation);
+            if (storedDropLocation) setDropLocation(storedDropLocation);
           }
 
           setIsLoggedIn(true);
@@ -419,12 +445,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       let finalPhone = '';
       let finalChildName = 'Liam Jenkins';
       let finalChildClass = 'Class 4-B';
+      let finalChildAge = '9';
+      let finalNumberOfChildren = '1';
+      let finalChildSchool = 'Oakridge International School';
+      let finalPickupLocation = 'Green Glen Layout, Sector 3';
+      let finalDropLocation = 'Oakridge Campus, Gate 2';
 
       if (docFetched && userData) {
         finalName = userData.parentName || '';
         finalPhone = userData.phone || '';
         finalChildName = userData.childName || 'Liam Jenkins';
         finalChildClass = userData.childClass || 'Class 4-B';
+        finalChildAge = userData.childAge || '9';
+        finalNumberOfChildren = userData.numberOfChildren || '1';
+        finalChildSchool = userData.childSchool || 'Oakridge International School';
+        finalPickupLocation = userData.pickupLocation || 'Green Glen Layout, Sector 3';
+        finalDropLocation = userData.dropLocation || 'Oakridge Campus, Gate 2';
       }
 
       if (!finalName) {
@@ -437,6 +473,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setParentPhone(finalPhone);
       setChildName(finalChildName);
       setChildClass(finalChildClass);
+      setChildAge(finalChildAge);
+      setNumberOfChildren(finalNumberOfChildren);
+      setChildSchool(finalChildSchool);
+      setPickupLocation(finalPickupLocation);
+      setDropLocation(finalDropLocation);
       setIsLoggedIn(true);
 
       await AsyncStorage.setItem('@schuber_is_logged_in', 'true');
@@ -445,13 +486,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await AsyncStorage.setItem('@schuber_parent_phone', finalPhone);
       await AsyncStorage.setItem('@schuber_child_name', finalChildName);
       await AsyncStorage.setItem('@schuber_child_class', finalChildClass);
+      await AsyncStorage.setItem('@schuber_child_age', finalChildAge);
+      await AsyncStorage.setItem('@schuber_number_of_children', finalNumberOfChildren);
+      await AsyncStorage.setItem('@schuber_child_school', finalChildSchool);
+      await AsyncStorage.setItem('@schuber_pickup_location', finalPickupLocation);
+      await AsyncStorage.setItem('@schuber_drop_location', finalDropLocation);
     } catch (e) {
       console.error('Failed to login via Firebase', e);
       throw e;
     }
   };
 
-  const signup = async (name: string, email: string, phone: string, cName: string, cClass: string, password: string) => {
+  const signup = async (name: string, email: string, phone: string, cName: string, cClass: string, cAge: string, numChildren: string, cSchool: string, pickup: string, drop: string, password: string) => {
     try {
       resetStateToDefaults(cName);
 
@@ -468,6 +514,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           phone: phone,
           childName: cName,
           childClass: cClass,
+          childAge: cAge,
+          numberOfChildren: numChildren,
+          childSchool: cSchool,
+          pickupLocation: pickup,
+          dropLocation: drop,
           createdAt: new Date().toISOString(),
           memberSince: 'July 2026',
           subscriptionActive: true,
@@ -481,6 +532,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setParentPhone(phone);
       setChildName(cName);
       setChildClass(cClass);
+      setChildAge(cAge);
+      setNumberOfChildren(numChildren);
+      setChildSchool(cSchool);
+      setPickupLocation(pickup);
+      setDropLocation(drop);
       setIsLoggedIn(true);
 
       await AsyncStorage.setItem('@schuber_is_logged_in', 'true');
@@ -489,6 +545,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await AsyncStorage.setItem('@schuber_parent_phone', phone);
       await AsyncStorage.setItem('@schuber_child_name', cName);
       await AsyncStorage.setItem('@schuber_child_class', cClass);
+      await AsyncStorage.setItem('@schuber_child_age', cAge);
+      await AsyncStorage.setItem('@schuber_number_of_children', numChildren);
+      await AsyncStorage.setItem('@schuber_child_school', cSchool);
+      await AsyncStorage.setItem('@schuber_pickup_location', pickup);
+      await AsyncStorage.setItem('@schuber_drop_location', drop);
 
       setAlerts([
         {
@@ -525,19 +586,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const updateProfile = async (name: string, email: string, phone: string, cName: string, cClass: string) => {
+  const updateProfile = async (name: string, email: string, phone: string, cName: string, cClass: string, cAge: string, numChildren: string, cSchool: string, pickup: string, drop: string) => {
     try {
       setParentName(name);
       setParentEmail(email);
       setParentPhone(phone);
       setChildName(cName);
       setChildClass(cClass);
+      setChildAge(cAge);
+      setNumberOfChildren(numChildren);
+      setChildSchool(cSchool);
+      setPickupLocation(pickup);
+      setDropLocation(drop);
 
       await AsyncStorage.setItem('@schuber_parent_name', name);
       await AsyncStorage.setItem('@schuber_parent_email', email);
       await AsyncStorage.setItem('@schuber_parent_phone', phone);
       await AsyncStorage.setItem('@schuber_child_name', cName);
       await AsyncStorage.setItem('@schuber_child_class', cClass);
+      await AsyncStorage.setItem('@schuber_child_age', cAge);
+      await AsyncStorage.setItem('@schuber_number_of_children', numChildren);
+      await AsyncStorage.setItem('@schuber_child_school', cSchool);
+      await AsyncStorage.setItem('@schuber_pickup_location', pickup);
+      await AsyncStorage.setItem('@schuber_drop_location', drop);
 
       // Update in Firestore if logged in
       if (auth.currentUser) {
@@ -548,7 +619,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             email: email,
             phone: phone,
             childName: cName,
-            childClass: cClass
+            childClass: cClass,
+            childAge: cAge,
+            numberOfChildren: numChildren,
+            childSchool: cSchool,
+            pickupLocation: pickup,
+            dropLocation: drop
           });
         } catch (firestoreError) {
           console.warn('Firestore update failed (possibly offline):', firestoreError);
@@ -615,6 +691,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         subscriptionPlan,
         childName,
         childClass,
+        childAge,
+        numberOfChildren,
         childSchool,
         pickupLocation,
         dropLocation,

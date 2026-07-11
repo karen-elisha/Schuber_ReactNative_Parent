@@ -28,6 +28,11 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
   const [phone, setPhone] = useState('');
   const [childName, setChildName] = useState('');
   const [childClass, setChildClass] = useState('');
+  const [childAge, setChildAge] = useState('');
+  const [numberOfChildren, setNumberOfChildren] = useState('');
+  const [childSchool, setChildSchool] = useState('');
+  const [pickupLocation, setPickupLocation] = useState('');
+  const [dropLocation, setDropLocation] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
@@ -59,6 +64,34 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
       setError('Please specify your child\'s class (e.g. Class 4-B).');
       return;
     }
+    if (!childAge.trim()) {
+      setError('Please enter your child\'s age.');
+      return;
+    }
+    if (isNaN(Number(childAge)) || Number(childAge) <= 0 || Number(childAge) > 25) {
+      setError('Please enter a valid age for your child.');
+      return;
+    }
+    if (!numberOfChildren.trim()) {
+      setError('Please enter the number of children enrolled.');
+      return;
+    }
+    if (isNaN(Number(numberOfChildren)) || Number(numberOfChildren) <= 0 || Number(numberOfChildren) > 20) {
+      setError('Please enter a valid number of children.');
+      return;
+    }
+    if (!childSchool.trim()) {
+      setError('Please enter your child\'s school name.');
+      return;
+    }
+    if (!pickupLocation.trim()) {
+      setError('Please enter a pickup location.');
+      return;
+    }
+    if (!dropLocation.trim()) {
+      setError('Please enter a drop location.');
+      return;
+    }
     if (!password.trim()) {
       setError('Please create a secure password.');
       return;
@@ -78,6 +111,11 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
         phone.trim(),
         childName.trim(),
         childClass.trim(),
+        childAge.trim(),
+        numberOfChildren.trim(),
+        childSchool.trim(),
+        pickupLocation.trim(),
+        dropLocation.trim(),
         password.trim()
       );
       setLoading(false);
@@ -260,6 +298,105 @@ export default function SignupScreen({ onNavigate }: SignupScreenProps) {
                   value={childClass}
                   onChangeText={(txt) => {
                     setChildClass(txt);
+                    setError('');
+                  }}
+                  style={[styles.textInput, { color: colors.text }]}
+                />
+              </View>
+            </View>
+
+            {/* Student Age */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.text }]}>Child's Age</Text>
+              <View style={[styles.inputWrapper, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                <Ionicons name="balloon-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  placeholder="e.g. 9"
+                  placeholderTextColor={colors.textSecondary}
+                  value={childAge}
+                  onChangeText={(txt) => {
+                    const cleanTxt = txt.replace(/[^0-9]/g, '');
+                    setChildAge(cleanTxt);
+                    setError('');
+                  }}
+                  keyboardType="numeric"
+                  maxLength={2}
+                  style={[styles.textInput, { color: colors.text }]}
+                />
+              </View>
+            </View>
+
+            {/* Number of Children */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.text }]}>Number of Children Enrolled</Text>
+              <View style={[styles.inputWrapper, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                <Ionicons name="people-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  placeholder="e.g. 1"
+                  placeholderTextColor={colors.textSecondary}
+                  value={numberOfChildren}
+                  onChangeText={(txt) => {
+                    const cleanTxt = txt.replace(/[^0-9]/g, '');
+                    setNumberOfChildren(cleanTxt);
+                    setError('');
+                  }}
+                  keyboardType="numeric"
+                  maxLength={2}
+                  style={[styles.textInput, { color: colors.text }]}
+                />
+              </View>
+            </View>
+
+            {/* School Name */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.text }]}>School Academy</Text>
+              <View style={[styles.inputWrapper, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                <Ionicons name="business-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  placeholder="e.g. Oakridge International School"
+                  placeholderTextColor={colors.textSecondary}
+                  value={childSchool}
+                  onChangeText={(txt) => {
+                    setChildSchool(txt);
+                    setError('');
+                  }}
+                  style={[styles.textInput, { color: colors.text }]}
+                />
+              </View>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Transport Details</Text>
+
+            {/* Pickup Location */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.text }]}>Pickup Location</Text>
+              <View style={[styles.inputWrapper, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                <Ionicons name="home-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  placeholder="e.g. Green Glen Layout, Sector 3"
+                  placeholderTextColor={colors.textSecondary}
+                  value={pickupLocation}
+                  onChangeText={(txt) => {
+                    setPickupLocation(txt);
+                    setError('');
+                  }}
+                  style={[styles.textInput, { color: colors.text }]}
+                />
+              </View>
+            </View>
+
+            {/* Drop Location */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.text }]}>Drop Location</Text>
+              <View style={[styles.inputWrapper, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                <Ionicons name="flag-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  placeholder="e.g. Oakridge Campus, Gate 2"
+                  placeholderTextColor={colors.textSecondary}
+                  value={dropLocation}
+                  onChangeText={(txt) => {
+                    setDropLocation(txt);
                     setError('');
                   }}
                   style={[styles.textInput, { color: colors.text }]}
