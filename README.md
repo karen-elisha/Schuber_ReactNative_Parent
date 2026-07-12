@@ -52,6 +52,27 @@ Schuber_ReactNative_Parent/
 
 ## 🚀 Getting Started
 
+### 📦 Expo SDK Version Compatibility
+This project is built using **Expo SDK 54** (specifically `expo` version `~54.0.35`). To ensure compatibility and prevent runtime crashes, you must run the project with the correct versions:
+
+1. **Install Compatible Dependencies**: 
+   When setting up the project, install the exact dependency versions specified in `package.json` by running:
+   ```bash
+   npm install --legacy-peer-deps
+   ```
+2. **Fix/Align Expo Package Versions**:
+   If you add new libraries or run into version mismatches, use Expo's dependency matching tool to automatically install compatible versions for SDK 54:
+   ```bash
+   npx expo install --fix
+   ```
+3. **Run via local Expo CLI**:
+   Always run commands using `npx expo` (or the package scripts like `npm run start`) rather than global expo installations to ensure the local SDK 54 is used:
+   ```bash
+   npx expo start
+   ```
+4. **Expo Go App (Mobile)**:
+   Ensure the **Expo Go** application installed on your Android or iOS device supports SDK 54. If your Expo Go app has updated past SDK 54 support, you may need to use a compatible version of Expo Go.
+
 ### 📋 Prerequisites
 Ensure you have **Node.js** and **npm** installed on your computer.
 
