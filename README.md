@@ -17,10 +17,10 @@ The application supports seamless transitions between **Light Theme** and **Dark
 *   **📲 Native System Push Notifications**: Fully integrated with `expo-notifications` for a true mobile experience. The app automatically requests permission from the parent's phone on startup and pushes immediate system banners (with sound alerts) to your device's notification tray whenever a tracking event triggers (e.g., child boarding, van arriving, school arrival, or SOS alerts).
     *   *Note: On Expo Go, the app automatically suppresses the remote push warning overlay, enabling local notification scheduling to function seamlessly. Native notification banners will pop up directly on your phone's screen when testing via Expo Go!*
 *   **🛡️ Vetted Driver Trust Score™**: Parents can review verified scorecards (e.g. `9.8/10`), review historical ratings, and place immediate calls to the van driver.
-*   **🔔 Smart Safety Notifications**: Instant feeds logboarding logs, proximity warnings, and arrival timestamps.
+*   **🔔 Smart Safety Notifications**: Instant feeds logging boarding events, proximity warnings, and arrival timestamps.
 *   **💳 Cashless UPI Subscriptions**: Includes a mock renewal payment drawer prompting parents to choose between installed applications (Google Pay, PhonePe, Paytm) and play out dynamic auto-debit success animations.
 *   **🔙 Smart Android Back Interception**: Leverages the `BackHandler` API to let parents click the phone's physical back button to navigate backwards (e.g., Profile ➔ Home, Login/Signup ➔ Welcome) instead of accidentally closing the app.
-*   **📐 Safe Notch padding**: Integrates `SafeAreaProvider` and `useSafeAreaInsets` to adjust top insets, preventing headers, back arrows, and logout controls from overlapping with phone status bars.
+*   **📐 Safe Notch Padding**: Integrates `SafeAreaProvider` and `useSafeAreaInsets` to adjust top insets, preventing headers, back arrows, and logout controls from overlapping with phone status bars.
 
 ---
 
@@ -44,7 +44,7 @@ Schuber_ReactNative_Parent/
 │       ├── SignupScreen.tsx    # Registration forms for parent contact details and student profiles
 │       ├── HomeScreen.tsx      # Main dashboard with live map tracking, driver info, and safety shortcuts
 │       └── ProfileScreen.tsx   # Personal settings, student pickup/drop address, and UPI cashless simulators
-├── package.json                # Project configurations & dependency versions (Downgraded to Expo SDK 54)
+├── package.json                # Project configurations & dependency versions (Expo SDK 54)
 └── app.json                    # Native app properties (SCHUBER configuration details)
 ```
 
